@@ -24,20 +24,24 @@ Seguimos una pirámide de pruebas automatizadas con responsabilidades no superpu
 
 ---
 
-## 3. Qué no se prueba y por qué (criterios de exclusión)
+## 3. Qué no se prueba y por qué
 
-Para maximizar el retorno de inversión y evitar mantenimiento redundante, se excluyen deliberadamente:
-- `frontend/src/utils/index.js`: reexporta funciones de ayuda que ya cuentan con pruebas unitarias específicas en sus respectivos módulos.
-- `ResetPasswordPage.jsx`: componente envoltorio delgado de `PasswordRecovery.jsx`; la lógica de validación del código y actualización ya está probada al 100 %.
-- Métodos de logging a consola y dependencias externas de librerías empaquetadas sin modificaciones internas.
+| Fuera de la suite o de la cobertura | Motivo |
+|---|---|
+| `backend/src/config/db.js` | Solo crea el pool; lo ejercitan los tests de integración |
+| `frontend/src/main.jsx` | Solo monta la app; si falla, lo detectan los E2E |
+| `utils/index.js`, `ResetPasswordPage.jsx` | Reexportan o envuelven código que ya tiene test |
+| Integración y E2E en el porcentaje | Corren aparte; el umbral se mide con las unitarias |
+| Correo real (SMTP), carga y rendimiento | Fuera del alcance: en pruebas `MAIL_MODE=console` |
 
 ---
 
-## 4. Datos y entornos (aislamiento, limpieza y configuración)
+## 4. Datos y entornos
 
-- **Base de datos de pruebas**: MySQL 8.0.42 aislado en puerto 3307 (`SistemaGestionProyectosSENA_test`), idéntico al motor de producción definido en `docker-compose.yml`.
-- **Limpieza de estado**: en cada archivo de integración, `limpiarBd()` ejecuta `TRUNCATE` de todas las tablas con `FOREIGN_KEY_CHECKS=0` e inserta los tres roles básicos. La función valida que el nombre de la BD termine en `_test` antes de actuar.
-- **Aislamiento en E2E**: cada prueba crea sus propios usuarios y proyectos con identificadores únicos (`unico('Proyecto equipo')`), impidiendo que un test altere el estado de otro.
+- **BD de pruebas:** MySQL 8.0.42 (la versión de producción) en el puerto 3307, con nombre `_test`: en local con `docker-compose.test.yml` y en el CI como servicio.
+- **Limpieza:** antes de cada test, `limpiarBd()` hace `TRUNCATE` de todas las tablas y se niega a correr si la BD no termina en `_test`.
+- **Dobles:** `db.query` con stubs (backend), MSW y mocks de servicios (frontend), WebSocket falso, correo en consola y red lenta con `page.route`. Reales: MySQL en integración y E2E, y el navegador en E2E.
+- **Datos de los E2E:** cada test crea sus usuarios y proyectos por el API con nombres únicos; la sesión del administrador se prepara una vez en `global-setup.js`.
 
 ---
 
@@ -49,6 +53,8 @@ El pipeline de integración continua está definido en [`.github/workflows/tests
 - `integration`: levanta servicio `mysql:8.0.42` con healthcheck, carga el esquema y corre los tests con cero saltados.
 - `e2e`: levanta backend en segundo plano, espera respuesta con `curl --retry 30` y ejecuta los 19 flujos; sube `e2e-report` ante fallos.
 - `evidencia-individual`: audita commits de prueba por autor en la semana.
+- **Checks obligatorios** en el ruleset de `main`: `frontend`, `backend`, `integration`, `e2e`.
+- **Dos runs seguidos en verde en `main`**, sin reintentos de fallos: [run 1](https://github.com/juancsan10/SGP/actions/runs/46486232565/attempts/1) · [run 2](https://github.com/juancsan10/SGP/actions/runs/46486232565/attempts/2).
 
 | Capa | Cobertura actual | Umbral configurado |
 |---|---|---|
@@ -82,7 +88,7 @@ El pipeline de integración continua está definido en [`.github/workflows/tests
 
 | Integrante | Capas trabajadas en la rotación | Commits de prueba |
 |---|---|---|
-| **Rubiel Rodríguez** | E2E (S1, S4), API (S2, S6), Front (S3, S5), BD (S8) | 35 |
+| **Rubiel Rodríguez** | E2E (S1, S4, S7), API (S2, S6), Front (S3, S5), BD (S8) | 35 |
 | **Juan Manuel Arcila** | E2E (S1, S5, S7, S8), Front (S2, S3, S6), API (S4) | 26 |
 | **Juan Carlos Sánchez** | E2E (S1, S2, S7), Front (S3, S4, S8), API (S5), BD (S6) | 25 |
 
