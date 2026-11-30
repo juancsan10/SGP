@@ -4,23 +4,30 @@
 
 ---
 
-## 1. Qué no puede fallar (flujos críticos)
+## 1. Qué hace la app y qué no puede fallar
 
-El Sistema de Gestión de Proyectos (SGP) SENA tiene cuatro flujos fundamentales cuyo fallo detendría la operación pedagógica:
-1. **Autenticación y autorización por rol**: control estricto entre Administrador, Instructor y Aprendiz; protección contra contraseñas erróneas, tokens JWT inválidos o expirados y rate limit en intentos fallidos.
-2. **Creación y asignación de proyectos por el instructor**: registro con nombre y fechas válidas, validación de instructores existentes y prohibición de aprendices como líderes de proyecto.
-3. **Asignación de aprendices al equipo**: vinculación sin duplicados que permite a los aprendices acceder inmediatamente a las tareas y tableros del proyecto.
-4. **Entrega de tareas y retroalimentación**: subida segura de archivos, validación de tipos permitidos, calificación y avisos en tiempo real sin pérdida de comentarios.
+El SGP gestiona los proyectos formativos del SENA: el instructor crea el proyecto y su equipo, asigna tareas y califica las entregas de los aprendices.
+
+| Riesgo | Por qué importa |
+|---|---|
+| Un rol hace lo que no le corresponde | Expone datos de otros equipos (un aprendiz no puede liderar un proyecto ni ver proyectos ajenos) |
+| El instructor no puede crear el proyecto | Sin proyecto no hay equipo, tareas ni entregas |
+| El aprendiz no queda en el equipo, o queda repetido | No ve sus tareas; la BD aún acepta el duplicado (incidencia #46) |
+| Se pierde una entrega o su comentario | Es la evidencia que se califica |
+| Un dato mal formado tumba el API (500) | El usuario no sabe qué corregir; las pruebas encontraron 5 casos y se corrigieron |
 
 ---
 
-## 2. Qué prueba cada capa (responsabilidades)
+## 2. Qué prueba cada capa y por qué
 
-Seguimos una pirámide de pruebas automatizadas con responsabilidades no superpuestas:
-- **Unitarias Frontend (363 tests · Vitest + RTL + MSW)**: validan renderizado condicional, manejo accesible de modales y diálogos, filtros y paginación, y simulación de respuestas de red (200, 400, 401, 404, 409).
-- **Unitarias Backend (370 tests · Vitest)**: validan lógica de controladores, servicios de correo/alertas, reglas de validación en `express-validator` y manejo de ramas sin base de datos real mediante mocks controlados.
-- **Integración (21 tests + 1 fallo esperado · Vitest + MySQL 8.0.42)**: ejecutan consultas SQL reales sobre el puerto 3307, verificando constraints de integridad referencial, transacciones, filtros por fecha y ordenamiento.
-- **End-to-End (19 tests · Playwright)**: ejecutan los flujos completos en navegador Chromium levantando el backend en segundo plano y el frontend con Vite, validando la interacción de punta a punta.
+| Capa | Qué verifica | Herramienta | Tests |
+|---|---|---|---|
+| Unitarias y componentes (frontend) | Pantallas por rol, validaciones, filtros y errores del API en pantalla | Vitest + Testing Library + MSW | 363 |
+| Unitarias y API (backend) | Controladores, validadores, permisos por rol y rutas | Vitest + supertest, stubs de `db.query` | 370 |
+| Integración con BD | Restricciones reales (NOT NULL, FK, fechas, UNIQUE) y consultas | Vitest + MySQL 8.0.42 | 21 + 1 fallo esperado |
+| E2E (flujos críticos) | Login, crear proyecto, entregar tarea, agregar al equipo, doble clic y red lenta | Playwright | 19 |
+
+**Por qué esta forma:** la lógica del SGP vive en el backend (validaciones, permisos y reglas de negocio), por eso es la capa con más tests y más hallazgos. El frontend cambia mucho por rol, y eso se prueba rápido con componentes. Las restricciones de la tabla solo las ve un MySQL real, y ahí aparecieron los 500 de la S6. Los E2E son pocos porque son lentos: cubren solo los flujos que no pueden fallar.
 
 ---
 
