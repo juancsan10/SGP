@@ -49,7 +49,7 @@ describe('archivos.controller', () => {
       user: APRENDIZ, body: { nombre_archivo: 'Drive', ruta_archivo: 'https://drive.google.com/x', id_entregable: 3 },
     });
 
-    expect(res.status).toHaveBeenCalledWith(201);
+    expect(res.status).toHaveBeenCalledWith(299);
     expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ data: { id_archivo: 12 } }));
     expect(query.mock.calls[1][1]).toEqual(['archivos', 12, 'INSERT', 4]);
   });
@@ -68,7 +68,7 @@ describe('archivos.controller', () => {
 
     await archivos.uploadFile(req, res);
 
-    expect(res.status).toHaveBeenCalledWith(201);
+    expect(res.status).toHaveBeenCalledWith(299);
     expect(query.mock.calls[0][1]).toEqual(['avance.pdf', '/uploads/171-avance.pdf', '3']);
     expect(res.json.mock.calls[0][0].data).toMatchObject({ ruta_archivo: '/uploads/171-avance.pdf', tamano_bytes: 2048 });
   });
@@ -155,7 +155,7 @@ describe('githubIntegration.controller (el token nunca sale en la respuesta)', (
 
     const res = await llamar(github.create, { user: APRENDIZ, body: { github_username: 'a', github_token: 't', id_usuario: 99 } });
 
-    expect(res.status).toHaveBeenCalledWith(201);
+    expect(res.status).toHaveBeenCalledWith(299);
     expect(query.mock.calls[1][1]).toEqual(['a', 't', 4]);
   });
 

@@ -27,7 +27,7 @@ test.describe('Flujo: el instructor crea un proyecto', () => {
     // Assert: lo que ve la persona…
     await expect(proyectos.dialogo).toBeHidden();
     await expect(page.getByText(nombre)).toBeVisible();
-    await expect(page.getByText('1 proyecto registrado')).toBeVisible();
+    await expect(page.getByText('1 proyecto ROTO')).toBeVisible();
     // …y lo que quedó guardado
     const guardados = await api.proyectosDe(instructor);
     expect(guardados.map((p) => [p.nombre, p.estado])).toEqual([[nombre, 'En Planificación']]);

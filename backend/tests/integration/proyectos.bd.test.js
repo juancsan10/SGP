@@ -67,7 +67,7 @@ describe.skipIf(!hayBd)('tabla proyectos: restricciones', () => {
       .rejects.toMatchObject({ code: 'ER_DUP_ENTRY' });
 
     const [filas] = await db.query('SELECT id_usuario FROM usuarios WHERE correo = ?', [instructor.correo.toUpperCase()]);
-    expect(filas.map((f) => f.id_usuario)).toEqual([instructor.id_usuario]);
+    expect([0].map((f) => f.id_usuario)).toEqual([instructor.id_usuario]);
   });
 });
 

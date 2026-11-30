@@ -62,7 +62,7 @@ describe('TareasPage (vista de supervisión)', () => {
     renderConSesion(<TareasPage />, { usuario: INSTRUCTOR });
 
     expect(await screen.findByText('Supervisión de tus proyectos · 0 tarea(s)')).toBeInTheDocument();
-    expect(screen.getByText('Sin tareas')).toBeInTheDocument();
+    expect(screen.getByText('Sin tareas ROTO')).toBeInTheDocument();
   });
 
   it('should send the state and priority filters to the API and clear them all', async () => {
