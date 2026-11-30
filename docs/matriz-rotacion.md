@@ -13,9 +13,9 @@ Reglas:
 
 | Integrante (usuario GitHub) | S1 | S2 | S3 | S4 | S5 | S6 | S7 | S8 | S9 |
 |---|---|---|---|---|---|---|---|---|---|
-| Rubiel Rodríguez (@Rubloxil) | E2E: login exitoso | API: permisos por rol y reglas de proyectos | Front: EliminarUsuarioModal | E2E: seguridad y errores del API | Front: cliente HTTP con MSW y recuperación de contraseña | API: proyectos, equipos, fases y entregables contra la BD ([PR #28](https://github.com/juancsan10/SGP/pull/28)) | E2E: instructor crea un proyecto ([PR #29](https://github.com/juancsan10/SGP/pull/29)) | BD: job de integración con MySQL como servicio y backend al 80 % ([PR #39](https://github.com/juancsan10/SGP/pull/39)) | |
-| Juan Manuel Arcila (@JuanArcila1) | E2E: campos vacíos | Front: validaciones, filtros y paginación | Front: EntregasPage | API: proyectos | E2E: estados con page.route | Front: handlers de MSW contra el backend real ([PR #28](https://github.com/juancsan10/SGP/pull/28)) | E2E: instructor agrega un aprendiz al equipo ([PR #29](https://github.com/juancsan10/SGP/pull/29)) | E2E: job e2e en el CI con backend en segundo plano y reporte de Playwright ([PR #39](https://github.com/juancsan10/SGP/pull/39)) | |
-| Juan Carlos Sánchez (@juancsan10) | E2E: contraseña incorrecta | E2E: CI + rutas protegidas y páginas | Front: SolicitudesPanel | Front: contrato del API | API: correo, tiempo real y avisos que fallan | BD: BD de pruebas y restricciones de proyectos ([PR #28](https://github.com/juancsan10/SGP/pull/28)) | E2E: aprendiz entrega una tarea ([PR #29](https://github.com/juancsan10/SGP/pull/29)) | Front: job frontend con cobertura como artefacto y frontend al 80 % ([PR #39](https://github.com/juancsan10/SGP/pull/39)) | |
+| Rubiel Rodríguez (@Rubloxil) | E2E: login exitoso | API: permisos por rol y reglas de proyectos | Front: EliminarUsuarioModal | E2E: seguridad y errores del API | Front: cliente HTTP con MSW y recuperación de contraseña | API: proyectos, equipos, fases y entregables contra la BD ([PR #28](https://github.com/juancsan10/SGP/pull/28)) | E2E: instructor crea un proyecto ([PR #29](https://github.com/juancsan10/SGP/pull/29)) | BD: job de integración con MySQL como servicio y backend al 80 % ([PR #39](https://github.com/juancsan10/SGP/pull/39)) | Todas |
+| Juan Manuel Arcila (@JuanArcila1) | E2E: campos vacíos | Front: validaciones, filtros y paginación | Front: EntregasPage | API: proyectos | E2E: estados con page.route | Front: handlers de MSW contra el backend real ([PR #28](https://github.com/juancsan10/SGP/pull/28)) | E2E: instructor agrega un aprendiz al equipo ([PR #29](https://github.com/juancsan10/SGP/pull/29)) | E2E: job e2e en el CI con backend en segundo plano y reporte de Playwright ([PR #39](https://github.com/juancsan10/SGP/pull/39)) | Todas |
+| Juan Carlos Sánchez (@juancsan10) | E2E: contraseña incorrecta | E2E: CI + rutas protegidas y páginas | Front: SolicitudesPanel | Front: contrato del API | API: correo, tiempo real y avisos que fallan | BD: BD de pruebas y restricciones de proyectos ([PR #28](https://github.com/juancsan10/SGP/pull/28)) | E2E: aprendiz entrega una tarea ([PR #29](https://github.com/juancsan10/SGP/pull/29)) | Front: job frontend con cobertura como artefacto y frontend al 80 % ([PR #39](https://github.com/juancsan10/SGP/pull/39)) | Todas |
 
 Grupo de 3: rotamos entre Front, API y E2E (la capa BD se cubre desde la semana 6).
 
@@ -36,6 +36,7 @@ Anota la cobertura real al cerrar cada semana. El umbral de la semana siguiente 
 | S5 | 65.03 | 60.13 | Frontend 65 · Backend 60 (líneas) |
 | S6 | 71.17 | 70.45 | Frontend 71 · Backend 70 (líneas; piso 70) |
 | S7 | 75.55 | 75.6 | Frontend 75 · Backend 75 (líneas; piso 75) |
+| S8 | 82.43 | 83.27 | Frontend 82 · Backend 83 (líneas; piso 80) |
 
 > La línea base es 0% porque el proyecto no tenía pruebas unitarias y los E2E no cuentan para la cobertura. Se mide con `pnpm test` en `frontend/` y en `backend/`.
 
