@@ -4,40 +4,51 @@
 
 ---
 
-## 1. Qué no puede fallar (flujos críticos)
+## 1. Qué hace la app y qué no puede fallar
 
-El Sistema de Gestión de Proyectos (SGP) SENA tiene cuatro flujos fundamentales cuyo fallo detendría la operación pedagógica:
-1. **Autenticación y autorización por rol**: control estricto entre Administrador, Instructor y Aprendiz; protección contra contraseñas erróneas, tokens JWT inválidos o expirados y rate limit en intentos fallidos.
-2. **Creación y asignación de proyectos por el instructor**: registro con nombre y fechas válidas, validación de instructores existentes y prohibición de aprendices como líderes de proyecto.
-3. **Asignación de aprendices al equipo**: vinculación sin duplicados que permite a los aprendices acceder inmediatamente a las tareas y tableros del proyecto.
-4. **Entrega de tareas y retroalimentación**: subida segura de archivos, validación de tipos permitidos, calificación y avisos en tiempo real sin pérdida de comentarios.
+El SGP gestiona los proyectos formativos del SENA: el instructor crea el proyecto y su equipo, asigna tareas y califica las entregas de los aprendices.
 
----
-
-## 2. Qué prueba cada capa (responsabilidades)
-
-Seguimos una pirámide de pruebas automatizadas con responsabilidades no superpuestas:
-- **Unitarias Frontend (363 tests · Vitest + RTL + MSW)**: validan renderizado condicional, manejo accesible de modales y diálogos, filtros y paginación, y simulación de respuestas de red (200, 400, 401, 404, 409).
-- **Unitarias Backend (370 tests · Vitest)**: validan lógica de controladores, servicios de correo/alertas, reglas de validación en `express-validator` y manejo de ramas sin base de datos real mediante mocks controlados.
-- **Integración (21 tests + 1 fallo esperado · Vitest + MySQL 8.0.42)**: ejecutan consultas SQL reales sobre el puerto 3307, verificando constraints de integridad referencial, transacciones, filtros por fecha y ordenamiento.
-- **End-to-End (19 tests · Playwright)**: ejecutan los flujos completos en navegador Chromium levantando el backend en segundo plano y el frontend con Vite, validando la interacción de punta a punta.
+| Riesgo | Por qué importa |
+|---|---|
+| Un rol hace lo que no le corresponde | Expone datos de otros equipos (un aprendiz no puede liderar un proyecto ni ver proyectos ajenos) |
+| El instructor no puede crear el proyecto | Sin proyecto no hay equipo, tareas ni entregas |
+| El aprendiz no queda en el equipo, o queda repetido | No ve sus tareas; la BD aún acepta el duplicado (incidencia #46) |
+| Se pierde una entrega o su comentario | Es la evidencia que se califica |
+| Un dato mal formado tumba el API (500) | El usuario no sabe qué corregir; las pruebas encontraron 5 casos y se corrigieron |
 
 ---
 
-## 3. Qué no se prueba y por qué (criterios de exclusión)
+## 2. Qué prueba cada capa y por qué
 
-Para maximizar el retorno de inversión y evitar mantenimiento redundante, se excluyen deliberadamente:
-- `frontend/src/utils/index.js`: reexporta funciones de ayuda que ya cuentan con pruebas unitarias específicas en sus respectivos módulos.
-- `ResetPasswordPage.jsx`: componente envoltorio delgado de `PasswordRecovery.jsx`; la lógica de validación del código y actualización ya está probada al 100 %.
-- Métodos de logging a consola y dependencias externas de librerías empaquetadas sin modificaciones internas.
+| Capa | Qué verifica | Herramienta | Tests |
+|---|---|---|---|
+| Unitarias y componentes (frontend) | Pantallas por rol, validaciones, filtros y errores del API en pantalla | Vitest + Testing Library + MSW | 363 |
+| Unitarias y API (backend) | Controladores, validadores, permisos por rol y rutas | Vitest + supertest, stubs de `db.query` | 370 |
+| Integración con BD | Restricciones reales (NOT NULL, FK, fechas, UNIQUE) y consultas | Vitest + MySQL 8.0.42 | 21 + 1 fallo esperado |
+| E2E (flujos críticos) | Login, crear proyecto, entregar tarea, agregar al equipo, doble clic y red lenta | Playwright | 19 |
+
+**Por qué esta forma:** la lógica del SGP vive en el backend (validaciones, permisos y reglas de negocio), por eso es la capa con más tests y más hallazgos. El frontend cambia mucho por rol, y eso se prueba rápido con componentes. Las restricciones de la tabla solo las ve un MySQL real, y ahí aparecieron los 500 de la S6. Los E2E son pocos porque son lentos: cubren solo los flujos que no pueden fallar.
 
 ---
 
-## 4. Datos y entornos (aislamiento, limpieza y configuración)
+## 3. Qué no se prueba y por qué
 
-- **Base de datos de pruebas**: MySQL 8.0.42 aislado en puerto 3307 (`SistemaGestionProyectosSENA_test`), idéntico al motor de producción definido en `docker-compose.yml`.
-- **Limpieza de estado**: en cada archivo de integración, `limpiarBd()` ejecuta `TRUNCATE` de todas las tablas con `FOREIGN_KEY_CHECKS=0` e inserta los tres roles básicos. La función valida que el nombre de la BD termine en `_test` antes de actuar.
-- **Aislamiento en E2E**: cada prueba crea sus propios usuarios y proyectos con identificadores únicos (`unico('Proyecto equipo')`), impidiendo que un test altere el estado de otro.
+| Fuera de la suite o de la cobertura | Motivo |
+|---|---|
+| `backend/src/config/db.js` | Solo crea el pool; lo ejercitan los tests de integración |
+| `frontend/src/main.jsx` | Solo monta la app; si falla, lo detectan los E2E |
+| `utils/index.js`, `ResetPasswordPage.jsx` | Reexportan o envuelven código que ya tiene test |
+| Integración y E2E en el porcentaje | Corren aparte; el umbral se mide con las unitarias |
+| Correo real (SMTP), carga y rendimiento | Fuera del alcance: en pruebas `MAIL_MODE=console` |
+
+---
+
+## 4. Datos y entornos
+
+- **BD de pruebas:** MySQL 8.0.42 (la versión de producción) en el puerto 3307, con nombre `_test`: en local con `docker-compose.test.yml` y en el CI como servicio.
+- **Limpieza:** antes de cada test, `limpiarBd()` hace `TRUNCATE` de todas las tablas y se niega a correr si la BD no termina en `_test`.
+- **Dobles:** `db.query` con stubs (backend), MSW y mocks de servicios (frontend), WebSocket falso, correo en consola y red lenta con `page.route`. Reales: MySQL en integración y E2E, y el navegador en E2E.
+- **Datos de los E2E:** cada test crea sus usuarios y proyectos por el API con nombres únicos; la sesión del administrador se prepara una vez en `global-setup.js`.
 
 ---
 
@@ -49,6 +60,8 @@ El pipeline de integración continua está definido en [`.github/workflows/tests
 - `integration`: levanta servicio `mysql:8.0.42` con healthcheck, carga el esquema y corre los tests con cero saltados.
 - `e2e`: levanta backend en segundo plano, espera respuesta con `curl --retry 30` y ejecuta los 19 flujos; sube `e2e-report` ante fallos.
 - `evidencia-individual`: audita commits de prueba por autor en la semana.
+- **Checks obligatorios** en el ruleset de `main`: `frontend`, `backend`, `integration`, `e2e`.
+- **Dos runs seguidos en verde en `main`**, sin reintentos de fallos: [run 1](https://github.com/juancsan10/SGP/actions/runs/46486232565/attempts/1) · [run 2](https://github.com/juancsan10/SGP/actions/runs/46486232565/attempts/2).
 
 | Capa | Cobertura actual | Umbral configurado |
 |---|---|---|
@@ -82,7 +95,7 @@ El pipeline de integración continua está definido en [`.github/workflows/tests
 
 | Integrante | Capas trabajadas en la rotación | Commits de prueba |
 |---|---|---|
-| **Rubiel Rodríguez** | E2E (S1, S4), API (S2, S6), Front (S3, S5), BD (S8) | 35 |
+| **Rubiel Rodríguez** | E2E (S1, S4, S7), API (S2, S6), Front (S3, S5), BD (S8) | 35 |
 | **Juan Manuel Arcila** | E2E (S1, S5, S7, S8), Front (S2, S3, S6), API (S4) | 26 |
 | **Juan Carlos Sánchez** | E2E (S1, S2, S7), Front (S3, S4, S8), API (S5), BD (S6) | 25 |
 
