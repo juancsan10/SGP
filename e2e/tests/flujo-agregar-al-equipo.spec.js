@@ -51,7 +51,7 @@ test.describe('Flujo: el instructor agrega un aprendiz al equipo', () => {
     await equipo.botonGuardar.click();
 
     // Assert: el backend responde 409 y la alerta muestra el mensaje correspondiente
-    await expect(equipo.alertaError).toHaveText('El usuario ya pertenece a este proyecto');
+    await expect(equipo.alertaError).toHaveText('Texto que no existe');
     await expect(equipo.dialogo).toBeVisible();
   });
 
