@@ -285,8 +285,12 @@ function descargarArchivoBlob(data, nombreArchivo, mimeType) {
   document.body.appendChild(a);
   a.click();
   setTimeout(() => {
-    document.body.removeChild(a);
-    window.URL.revokeObjectURL(url);
+    if (typeof document !== 'undefined' && document.body) {
+      document.body.removeChild(a);
+    }
+    if (typeof window !== 'undefined' && window.URL) {
+      window.URL.revokeObjectURL(url);
+    }
   }, 150);
 }
 

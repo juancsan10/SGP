@@ -13,7 +13,7 @@ export default defineConfig({
       include: ['src/**/*.js'],
       exclude: ['src/config/db.js'],
       // Línea base de la semana 1. Este número solo puede subir.
-      thresholds: { lines: 75, branches: 68, functions: 71, statements: 70 },
+      thresholds: { lines: 83, branches: 73, functions: 81, statements: 78 },
     },
   },
 });
