@@ -91,4 +91,23 @@ test.describe('Flujo: el instructor agrega un aprendiz al equipo', () => {
     const guardados = await api.equipoDe(instructor, proyecto.id_proyecto);
     expect(guardados.filter((m) => m.id_usuario === aprendiz.id)).toHaveLength(1);
   });
+
+  test('should let the apprentice see the project in his list after being added to the team', async ({ page, api, entrarComo }) => {
+    // Arrange
+    const nombre = unico('Proyecto equipo');
+    const p = await api.crearProyecto(instructor, { nombre });
+    const equipo = new PaginaEquipo(page);
+    await equipo.abrir(p.id_proyecto);
+    await equipo.abrirFormulario();
+    await equipo.seleccionarAprendiz(aprendiz.id);
+    await equipo.botonGuardar.click();
+    await expect(equipo.dialogo).toBeHidden();
+
+    // Act
+    await entrarComo(page, aprendiz);
+    await page.goto('/proyectos');
+
+    // Assert
+    await expect(page.getByText(nombre)).toBeVisible();
+  });
 });
