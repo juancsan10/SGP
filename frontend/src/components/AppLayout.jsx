@@ -10,6 +10,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useNotificaciones } from '../context/NotificacionesContext.jsx';
 import { ConfirmModal } from './helpers.jsx';
 import ToastNotificaciones from './ToastNotificaciones.jsx';
+import BusquedaGlobal, { BotonBusqueda } from './BusquedaGlobal.jsx';
 import { getNavItems } from '../utils/navegacion.js';
 
 // La preferencia de contraído/expandido se recuerda en este navegador.
@@ -71,6 +72,13 @@ export default function AppLayout() {
             {contraido ? '»' : '«'}
           </button>
         </div>
+
+        {/* Búsqueda global (Ctrl/⌘ + K) */}
+        {!contraido && (
+          <div style={{ padding: '4px 10px 0' }}>
+            <BotonBusqueda className="sgp-buscar-btn--sidebar">Buscar…</BotonBusqueda>
+          </div>
+        )}
 
         {/* Navegación */}
         <nav className="sidebar-nav">
@@ -135,6 +143,7 @@ export default function AppLayout() {
       </aside>
 
       {/* ── Contenido ─────────────────────────────── */}
+      <BusquedaGlobal />
       <main className="main-content">
         {/* NUEVO: la "key" reinicia la animación de entrada en cada cambio de ruta */}
         <div key={location.pathname} className="route-transition">
