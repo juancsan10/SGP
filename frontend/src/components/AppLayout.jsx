@@ -4,7 +4,7 @@
 // NUEVO: el sidebar se puede contraer (solo íconos) con el botón «/»,
 // y "Cerrar sesión" pide confirmación antes de salir.
 // =====================================================
-import { useState, useRef, useLayoutEffect } from 'react';
+import { useState, useRef, useEffect, useLayoutEffect } from 'react';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useNotificaciones } from '../context/NotificacionesContext.jsx';
@@ -26,12 +26,29 @@ function guardarContraido(valor) {
 
 export default function AppLayout() {
   const { usuario, logout, esAdmin, esInstructor, rolClase } = useAuth();
-  const { noLeidas, conectado } = useNotificaciones();
+  const { noLeidas, conectado, toasts } = useNotificaciones();
   const navigate  = useNavigate();
   const location  = useLocation();
   const navItems  = getNavItems(esAdmin, esInstructor);
   const [contraido, setContraido] = useState(leerContraido);
   const [confirmarSalida, setConfirmarSalida] = useState(false);
+
+  // La campana de «Notificaciones» se sacude cuando llega un aviso nuevo en vivo.
+  // Se detecta por el id del último aviso flotante: al cargar la página la lista
+  // empieza vacía, así que no suena por las notificaciones ya existentes.
+  const ultimoAviso = toasts?.[0]?.id;
+  const avisoPrevio = useRef(ultimoAviso);
+  const temporizadorCampana = useRef(null);
+  const [campanaSacude, setCampanaSacude] = useState(false);
+  useEffect(() => {
+    if (ultimoAviso && ultimoAviso !== avisoPrevio.current) {
+      setCampanaSacude(true);
+      clearTimeout(temporizadorCampana.current);
+      temporizadorCampana.current = setTimeout(() => setCampanaSacude(false), 1000);
+    }
+    avisoPrevio.current = ultimoAviso;
+  }, [ultimoAviso]);
+  useEffect(() => () => clearTimeout(temporizadorCampana.current), []);
 
   // Indicador del menú: una sola barra que se desliza hasta el ítem activo
   // (en vez de aparecer y desaparecer en cada botón).
@@ -105,7 +122,7 @@ export default function AppLayout() {
                 onClick={() => navigate(item.path)}
                 title={contraido ? (item.path === '/notificaciones' && noLeidas > 0 ? `${item.label} (${noLeidas} sin leer)` : item.label) : undefined}
               >
-                <span className="icon" style={{ position: 'relative' }}>
+                <span className={`icon ${item.path === '/notificaciones' && campanaSacude ? 'campana-sacude' : ''}`} style={{ position: 'relative' }}>
                   {item.icon}
                   {item.path === '/notificaciones' && noLeidas > 0 && contraido && (
                     <span className="sidebar-dot-badge" />
