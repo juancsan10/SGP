@@ -8,10 +8,11 @@
 //   Para sumar un aprendiz nuevo envía una solicitud que aprueba el Administrador.
 // =====================================================
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { usuariosService, authService, passwordService } from '../services/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { LoadingCenter, EmptyState, formatFecha, Pagination, ConfirmModal, ModalHeader, NotaObligatorios, useModalAccesible } from '../components/helpers.jsx';
+import { BotonBusqueda } from '../components/BusquedaGlobal.jsx';
 import EliminarUsuarioModal from '../components/EliminarUsuarioModal.jsx'; // NUEVO: cuestionario de eliminación
 import { NuevoAprendizModal, MisSolicitudesAprendiz } from '../components/SolicitudesAprendiz.jsx';
 import { validarNombre, validarCorreo, validarCc, validarPassword } from '../utils/validaciones.js';
@@ -28,17 +29,14 @@ export default function UsuariosPage() {
   const [errorCarga, setErrorCarga] = useState(''); // NUEVO: aviso visible si falla la carga
 
   // ── Filtros (NUEVO: por sección, servidor) ──────────
-  const [q, setQ] = useState('');
-  const [rolFiltro, setRolFiltro] = useState('');
-  const [estadoFiltro, setEstadoFiltro] = useState('');
+  // La búsqueda de texto llega de la búsqueda global (Ctrl K) como ?q=…
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [q, setQ] = useState(() => searchParams.get('q') || '');
+  const [rolFiltro, setRolFiltro] = useState(() => (esAdmin && searchParams.get('rol')) || '');
+  const [estadoFiltro, setEstadoFiltro] = useState(() => searchParams.get('estado') || '');
   const [offset, setOffset] = useState(0);
 
   // ── Buscador por cédula ampliado a cualquier rol ────
-  const [identificacion, setIdentificacion] = useState('');
-  const [rolBusqueda, setRolBusqueda] = useState('');
-  const [usuarioEncontrado, setUsuarioEncontrado] = useState(null);
-  const [buscando, setBuscando] = useState(false);
-  const [busquedaError, setBusquedaError] = useState('');
 
   // ── Modal editar ─────────────────────────────────────
   const [modal, setModal] = useState(false);
@@ -91,14 +89,16 @@ export default function UsuariosPage() {
     return () => clearTimeout(t);
   }, [q]); // eslint-disable-line
 
-  // ── Buscador por identificación (cualquier rol) ─────
-  async function buscar(e) {
-    e.preventDefault(); setBuscando(true); setBusquedaError(''); setUsuarioEncontrado(null);
-    try {
-      const r = await usuariosService.buscarPorIdentificacion(identificacion.trim(), rolBusqueda || undefined);
-      setUsuarioEncontrado(r.data.data);
-    } catch (err) { setBusquedaError(err.response?.data?.message || 'No se encontró el usuario'); }
-    finally { setBuscando(false); }
+  // La URL manda: al elegir un usuario en la búsqueda global llega ?q=<cc>.
+  useEffect(() => {
+    setQ(searchParams.get('q') || '');
+    if (searchParams.has('rol') && esAdmin) setRolFiltro(searchParams.get('rol'));
+    if (searchParams.has('estado')) setEstadoFiltro(searchParams.get('estado'));
+  }, [searchParams]); // eslint-disable-line
+
+  function limpiarBusqueda() {
+    setQ('');
+    setSearchParams({});
   }
 
   function abrirEditar(u) {
@@ -258,51 +258,17 @@ export default function UsuariosPage() {
         {!esAdmin && avisoOk && <div className="alert alert-success" role="status" style={{ marginBottom: 16 }}>{avisoOk}</div>}
         {!esAdmin && <MisSolicitudesAprendiz recargar={recargarSolicitudes} />}
 
-        {/* Buscador por cédula — ahora cualquier rol */}
-        <div className="card" style={{ marginBottom: 20, borderLeft: '4px solid var(--role-primary, var(--green-600))' }}>
-          <div className="card-body">
-            <div style={{ fontWeight: 700, marginBottom: 4 }}>🔎 Buscar por identificación (cc)</div>
-            <div style={{ fontSize: 12, color: 'var(--slate-500)', marginBottom: 12 }}>
-              {esAdmin
-                ? 'Busca aprendices, instructores o administradores por su número de identificación.'
-                : 'Busca un aprendiz por su número de identificación.'}
-            </div>
-            <form onSubmit={buscar} style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-              <input className="form-input" style={{ maxWidth: 260 }} placeholder="Ej. 1098765001"
-                value={identificacion} onChange={e => setIdentificacion(e.target.value.replace(/[^A-Za-z0-9.-]/g, ''))} />
-              {esAdmin && (
-                <select className="form-select" style={{ maxWidth: 180 }} value={rolBusqueda} onChange={e => setRolBusqueda(e.target.value)}
-                  aria-label="Rol a buscar">
-                  <option value="">Cualquier rol</option>
-                  <option value="Aprendiz">Aprendiz</option>
-                  <option value="Instructor">Instructor</option>
-                  <option value="Administrador">Administrador</option>
-                </select>
-              )}
-              <button className="btn btn-primary" disabled={buscando || identificacion.length < 4}>
-                {buscando ? 'Buscando…' : 'Buscar'}
-              </button>
-            </form>
-            {busquedaError && <div className="alert alert-error" style={{ marginTop: 12 }}>{busquedaError}</div>}
-            {usuarioEncontrado && (
-              <div style={{ marginTop: 14, padding: 14, borderRadius: 10, background: 'var(--role-bg, var(--slate-50))', display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(180px,1fr))', gap: 8 }}>
-                <div><strong>{usuarioEncontrado.nombres} {usuarioEncontrado.apellidos}</strong></div>
-                <div>{rolBadge(usuarioEncontrado.rol)}</div>
-                <div>Identificación: <strong>{usuarioEncontrado.identificacion}</strong></div>
-                <div>Correo: {usuarioEncontrado.correo}</div>
-                <div>Estado: {usuarioEncontrado.estado ? 'Activo' : 'Inactivo'}</div>
-              </div>
-            )}
-          </div>
-        </div>
-
         {/* Filtros por sección (NUEVO) */}
-        <div style={{ display: 'flex', gap: 12, marginBottom: 20, flexWrap: 'wrap' }}>
-          <input
-            className="form-input" style={{ maxWidth: 300 }}
-            placeholder="🔍  Buscar por nombre, cc o correo…"
-            value={q} onChange={e => setQ(e.target.value)}
-          />
+        <div style={{ display: 'flex', gap: 12, marginBottom: 20, flexWrap: 'wrap', alignItems: 'center' }}>
+          <BotonBusqueda className="sgp-buscar-btn--lado">
+            {esAdmin ? 'Buscar por nombre, cc, correo o proyecto…' : 'Buscar aprendices por nombre, cc o correo…'}
+          </BotonBusqueda>
+          {q && (
+            <span className="sgp-busq-chip" role="status">
+              Filtrando por «{q}»
+              <button type="button" onClick={limpiarBusqueda} aria-label="Quitar búsqueda">✕</button>
+            </span>
+          )}
           {esAdmin && (
             <select className="form-select" style={{ maxWidth: 180 }} value={rolFiltro} onChange={e => setRolFiltro(e.target.value)}
               aria-label="Filtrar por rol">
