@@ -63,6 +63,16 @@ export default function AppLayout() {
     return () => cancelAnimationFrame(t);
   }, [location.pathname, contraido, navItems.length]);
 
+  // Luz que sigue al cursor sobre las tarjetas: solo guarda dónde está el mouse
+  // (--mx / --my); el brillo lo pinta el CSS y solo con mouse y sin «reducir movimiento».
+  function seguirLuz(e) {
+    const tarjeta = e.target.closest?.('.stat-card, .project-card');
+    if (!tarjeta) return;
+    const caja = tarjeta.getBoundingClientRect();
+    tarjeta.style.setProperty('--mx', `${e.clientX - caja.left}px`);
+    tarjeta.style.setProperty('--my', `${e.clientY - caja.top}px`);
+  }
+
   function alternarSidebar() {
     setContraido(c => { guardarContraido(!c); return !c; });
   }
@@ -179,7 +189,7 @@ export default function AppLayout() {
 
       {/* ── Contenido ─────────────────────────────── */}
       <BusquedaGlobal />
-      <main className="main-content">
+      <main className="main-content" onMouseMove={seguirLuz}>
         {/* NUEVO: la "key" reinicia la animación de entrada en cada cambio de ruta */}
         <div key={location.pathname} className="route-transition">
           <Outlet />
