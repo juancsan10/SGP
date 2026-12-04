@@ -1328,3 +1328,19 @@ tbody tr:hover td { background: var(--slate-50); }
   .main-content { transition: padding-right .4s var(--ease-out); }
 }
 @media (max-width: 520px) { .notas-asa { width: 40px; height: 56px; } }
+
+/* ── Descripción del proyecto editable por el líder ─────────────────── */
+.descripcion-texto { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; }
+.descripcion-vacia { color: var(--slate-500); font-style: italic; }
+.descripcion-barra { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 10px; }
+.descripcion-nota { font-size: 11px; color: var(--slate-500); }
+.descripcion-ok { font-size: 12px; font-weight: 700; color: var(--green-700, #047857); }
+.descripcion-editor { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.descripcion-editor .form-textarea { width: 100%; resize: vertical; }
+.descripcion-pie { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.descripcion-contador { font-size: 11px; color: var(--slate-500); font-variant-numeric: tabular-nums; }
+.descripcion-acciones { display: flex; gap: 8px; }
+@media (prefers-reduced-motion: no-preference) {
+  .descripcion-editor { animation: fade-up .3s var(--ease-out); }
+  .descripcion-ok { animation: check-pop .4s var(--ease-spring); }
+}
