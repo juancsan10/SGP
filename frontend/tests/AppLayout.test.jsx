@@ -37,6 +37,15 @@ describe('AppLayout', () => {
     expect(screen.getByText('Instructor')).toBeInTheDocument();
   });
 
+  it('should render a single sliding indicator for the active menu item', () => {
+    const { container } = renderLayout();
+
+    const indicadores = container.querySelectorAll('.nav-indicador');
+    expect(indicadores).toHaveLength(1);
+    expect(indicadores[0]).toHaveAttribute('aria-hidden', 'true');
+    expect(container.querySelector('.nav-link.active')).toBeInTheDocument();
+  });
+
   it('should ask for confirmation before closing the session', async () => {
     // Arrange
     const user = userEvent.setup();

@@ -4,7 +4,7 @@
 // NUEVO: el sidebar se puede contraer (solo íconos) con el botón «/»,
 // y "Cerrar sesión" pide confirmación antes de salir.
 // =====================================================
-import { useState } from 'react';
+import { useState, useRef, useLayoutEffect } from 'react';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useNotificaciones } from '../context/NotificacionesContext.jsx';
@@ -32,6 +32,19 @@ export default function AppLayout() {
   const navItems  = getNavItems(esAdmin, esInstructor);
   const [contraido, setContraido] = useState(leerContraido);
   const [confirmarSalida, setConfirmarSalida] = useState(false);
+
+  // Indicador del menú: una sola barra que se desliza hasta el ítem activo
+  // (en vez de aparecer y desaparecer en cada botón).
+  const navRef = useRef(null);
+  const [indicador, setIndicador] = useState({ top: 0, alto: 0, listo: false });
+  useLayoutEffect(() => {
+    const activo = navRef.current?.querySelector('.nav-link.active');
+    if (!activo) { setIndicador(i => ({ ...i, alto: 0 })); return; }
+    setIndicador(i => ({ top: activo.offsetTop + 8, alto: Math.max(0, activo.offsetHeight - 16), listo: i.listo }));
+    // La primera medición no se anima: la barra nace ya en su sitio.
+    const t = requestAnimationFrame(() => setIndicador(i => (i.listo ? i : { ...i, listo: true })));
+    return () => cancelAnimationFrame(t);
+  }, [location.pathname, contraido, navItems.length]);
 
   function alternarSidebar() {
     setContraido(c => { guardarContraido(!c); return !c; });
@@ -81,7 +94,7 @@ export default function AppLayout() {
         )}
 
         {/* Navegación */}
-        <nav className="sidebar-nav">
+        <nav className="sidebar-nav" ref={navRef}>
           {navItems.map((item, i) =>
             item.section ? (
               <div key={i} className="nav-section-label">{item.label}</div>
@@ -109,6 +122,11 @@ export default function AppLayout() {
               </button>
             )
           )}
+          <span
+            className={`nav-indicador ${indicador.listo ? 'nav-indicador--listo' : ''}`}
+            style={{ '--ind-top': `${indicador.top}px`, '--ind-alto': `${indicador.alto}px` }}
+            aria-hidden="true"
+          />
         </nav>
 
         {/* Usuario + logout */}

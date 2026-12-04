@@ -427,7 +427,14 @@ tbody tr:hover td { background: var(--slate-50); }
 .sidebar-brand-text span {
   font-size: 11px; color: var(--slate-400); font-weight: 500;
 }
-.sidebar-nav { padding: 8px 10px; flex: 1; }
+.sidebar-nav { padding: 8px 10px; flex: 1; position: relative; }
+.nav-indicador {
+  position: absolute; left: 0; top: 0; width: 3px;
+  height: var(--ind-alto, 0px);
+  transform: translateY(var(--ind-top, 0px));
+  border-radius: 0 3px 3px 0; background: var(--white); opacity: .9;
+  pointer-events: none;
+}
 .nav-section-label {
   font-size: 10.5px; font-weight: 700;
   color: var(--slate-500);
@@ -680,11 +687,9 @@ tbody tr:hover td { background: var(--slate-50); }
   .nav-link .icon { transition: transform .3s var(--ease-spring); display: inline-block; }
   .nav-link:hover .icon { transform: scale(1.2) rotate(-8deg); }
   .nav-link:hover:not(.active) { transform: translateX(3px); }
-  .nav-link.active::before {
-    content: ''; position: absolute; left: -10px; top: 8px; bottom: 8px; width: 3px;
-    border-radius: 0 3px 3px 0; background: var(--white); opacity: .9;
-    animation: indicator-in .35s var(--ease-spring) backwards;
-  }
+  /* Barra única que se desliza hasta el ítem activo (la mueve AppLayout) */
+  .nav-indicador--listo { transition: transform .35s var(--ease-spring), height .35s var(--ease-spring), opacity var(--dur-fast); }
+  .sidebar-nav > .nav-indicador { animation: none; }
   .nav-link.active .icon { animation: icon-pop .45s var(--ease-spring); }
   .sidebar-brand-icon { transition: transform .5s var(--ease-spring); }
   .sidebar-brand:hover .sidebar-brand-icon { transform: rotate(-12deg) scale(1.08); }
@@ -724,7 +729,6 @@ tbody tr:hover td { background: var(--slate-50); }
 @keyframes bar-grow      { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes shine         { from { left: -75%; } to { left: 130%; } }
 @keyframes slide-in-left { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: none; } }
-@keyframes indicator-in  { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 @keyframes icon-pop      { 0% { transform: scale(1); } 40% { transform: scale(1.3) rotate(-10deg); } 100% { transform: scale(1); } }
 @keyframes label-in      { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
 @keyframes overlay-in    { from { opacity: 0; backdrop-filter: blur(0); } to { opacity: 1; } }
