@@ -78,6 +78,33 @@ const requireProjectManager = (resource='project') => async (req,res,next) => {
   }
 };
 
+// NUEVO: descripción del proyecto. Además del Administrador y del Instructor
+// responsable, puede editarla el Aprendiz del equipo que tenga el rol
+// "Líder del proyecto" (rol que asigna el instructor). Solo se usa en la ruta
+// que cambia la descripción: el resto del proyecto sigue siendo del instructor.
+const ROL_LIDER = 'líder del proyecto';
+const requireDescriptionEditor = async (req,res,next) => {
+  try {
+    if (req.user?.rol === 'Administrador') return next();
+    const projectId = await resolveProjectId(req, 'project');
+    if (!projectId) return res.status(404).json({success:false,message:'Proyecto o recurso no encontrado'});
+
+    if (req.user?.rol === 'Instructor') {
+      const [rows] = await db.query('SELECT id_proyecto FROM proyectos WHERE id_proyecto=? AND id_instructor=?',[projectId,req.user.id]);
+      if (rows.length) return next();
+    } else if (req.user?.rol === 'Aprendiz') {
+      const [rows] = await db.query(
+        'SELECT id_equipo FROM equipos_proyecto WHERE id_proyecto=? AND id_usuario=? AND LOWER(TRIM(rol_en_equipo))=?',
+        [projectId, req.user.id, ROL_LIDER]
+      );
+      if (rows.length) return next();
+    }
+    return res.status(403).json({success:false,message:'Solo el líder del proyecto o el instructor responsable pueden editar la descripción'});
+  } catch (err) {
+    next(err);
+  }
+};
+
 // NUEVO: a diferencia de requireProjectManager, este middleware NO tiene
 // bypass de Administrador — el Admin puede supervisar (GET) pero nunca
 // crear/editar la estructura operativa de un proyecto (fases, entregables,
@@ -210,6 +237,7 @@ module.exports = {
   requireProjectMember,
   requireProjectManager,
   requireInstructorOwner,
+  requireDescriptionEditor,
   requireTaskEditor,
   requireTaskOwnerOrAdmin,
   requireTaskDeliveryReview,

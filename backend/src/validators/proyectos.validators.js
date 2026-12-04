@@ -74,8 +74,23 @@ const updateProjectValidators = [
     .withMessage(`estado debe ser uno de: ${ESTADOS_VALIDOS.join(', ')}`),
 ];
 
+// NUEVO: solo la descripción (la usa también el aprendiz con rol de líder).
+const updateDescripcionValidators = [
+  idParam('id'),
+  body('descripcion')
+    .isString()
+    .withMessage('descripcion es requerida')
+    .bail()
+    .trim()
+    .notEmpty()
+    .withMessage('La descripción no puede estar vacía')
+    .isLength({ max: 5000 })
+    .withMessage('descripcion no puede superar los 5000 caracteres'),
+];
+
 module.exports = {
   createProjectValidators,
+  updateDescripcionValidators,
   updateProjectValidators,
   pagination, // re-exportado de common.validators.js: proyectos.routes.js lo importa desde aquí
 };
