@@ -17,6 +17,7 @@ import { estadoBadge, prioridadBadge, ProgressBar, LoadingCenter, formatFecha, P
 import { EtiquetaRol, SelectorRolEquipo, CambiarRolModal } from '../components/RolesEquipo.jsx'; // NUEVO (punto 4)
 import ChatProyecto from '../components/ChatProyecto.jsx'; // NUEVO (punto 6)
 import RevisionProyecto from '../components/RevisionProyecto.jsx'; // NUEVO: supervisión del Administrador
+import DescripcionProyecto, { esRolLider } from '../components/DescripcionProyecto.jsx'; // el líder aprendiz edita la descripción
 
 const LIMITE_ENTREGABLES = 8; // NUEVO: tamaño de página para la pestaña Entregables
 
@@ -58,6 +59,12 @@ export default function ProyectoDetallePage() {
   const [tareas,    setTareas]    = useState([]);
   const [equipo,    setEquipo]    = useState([]);
   const [mensajes,  setMensajes]  = useState([]);
+  // El aprendiz con el rol "Líder del proyecto" (lo asigna el instructor) puede editar la descripción
+  const esLider = !esAdmin && !esInstructor && equipo.some((m) => m.id_usuario === usuario?.id && esRolLider(m.rol_en_equipo));
+  async function guardarDescripcion(texto) {
+    await proyectosService.updateDescripcion(id, texto);
+    setProyecto((p) => ({ ...p, descripcion: texto }));
+  }
   const [repos,     setRepos]     = useState([]);
   const [usuarios,  setUsuarios]  = useState([]);
   const [entregables, setEntregables] = useState([]); // NUEVO
@@ -566,8 +573,8 @@ export default function ProyectoDetallePage() {
               onClick={() => setTab(t)}
               style={{
                 padding:'10px 18px', border:'none', background:'transparent',
-                borderBottom: tab===t ? '2px solid var(--green-600)' : '2px solid transparent',
-                color: tab===t ? 'var(--green-600)' : 'var(--slate-500)',
+                borderBottom: tab===t ? '2px solid var(--role-primary, var(--green-600))' : '2px solid transparent',
+                color: tab===t ? 'var(--role-primary, var(--green-600))' : 'var(--slate-500)',
                 fontWeight: tab===t ? 600 : 400,
                 fontSize:13, cursor:'pointer', transition:'all .15s',
               }}
@@ -593,11 +600,11 @@ export default function ProyectoDetallePage() {
 
         {/* ─────── RESUMEN ─────────────────────────── */}
         {tab === 'Resumen' && (
+          <>
           <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:16 }}>
             <div className="card">
               <div className="card-header"><span>📋</span><strong>Información general</strong></div>
               <div className="card-body">
-                <InfoRow label="Descripción" value={proyecto.descripcion || '—'} />
                 <InfoRow label="Estado"      value={estadoBadge(proyecto.estado)} />
                 <InfoRow label="Avance"      value={<ProgressBar value={parseFloat(proyecto.porcentaje_avance)||0} />} />
                 <InfoRow label="Inicio"      value={formatFecha(proyecto.fecha_inicio)} />
@@ -616,6 +623,11 @@ export default function ProyectoDetallePage() {
               </div>
             </div>
           </div>
+          {/* Descripción en Markdown, con su propio apartado; la edita el aprendiz líder */}
+          <div style={{ marginTop:16 }}>
+            <DescripcionProyecto descripcion={proyecto.descripcion} puedeEditar={esLider} onGuardar={guardarDescripcion} />
+          </div>
+          </>
         )}
 
         {/* ─────── FASES ───────────────────────────── */}

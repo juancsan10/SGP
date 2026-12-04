@@ -63,10 +63,14 @@ export default function ToastNotificaciones() {
               display: 'flex',
               alignItems: 'flex-start',
               gap: 12,
-              animation: 'toastSlideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
+              animation: 'toastSlideIn 0.38s var(--ease-out)',
               transition: 'all 0.2s ease',
+              position: 'relative',
+              overflow: 'hidden',
             }}
           >
+            {/* Barra que se vacía durante los 6 s que el aviso permanece en pantalla */}
+            <span className="toast-barra" style={{ background: borderColor }} aria-hidden="true" />
             <div style={{ fontSize: 22, lineHeight: 1, marginTop: 2 }}>{icon}</div>
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6, marginBottom: 4 }}>

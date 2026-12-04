@@ -112,3 +112,6 @@
 .sgp-sk-stat .sgp-sk:first-child { width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0; }
 .sgp-sk-lines { flex: 1; display: flex; flex-direction: column; gap: 8px; }
 .sgp-sk-row { height: 38px; margin-bottom: 10px; }
+
+/* Tarjeta de proyecto en forma de esqueleto */
+.sgp-sk-card { display: flex; flex-direction: column; gap: 10px; min-height: 150px; }

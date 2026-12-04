@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Route, Routes } from 'react-router-dom';
@@ -37,6 +37,15 @@ describe('AppLayout', () => {
     expect(screen.getByText('Instructor')).toBeInTheDocument();
   });
 
+  it('should render a single sliding indicator for the active menu item', () => {
+    const { container } = renderLayout();
+
+    const indicadores = container.querySelectorAll('.nav-indicador');
+    expect(indicadores).toHaveLength(1);
+    expect(indicadores[0]).toHaveAttribute('aria-hidden', 'true');
+    expect(container.querySelector('.nav-link.active')).toBeInTheDocument();
+  });
+
   it('should ask for confirmation before closing the session', async () => {
     // Arrange
     const user = userEvent.setup();
@@ -69,5 +78,28 @@ describe('AppLayout', () => {
 
     expect(screen.getByRole('button', { name: 'Expandir menú' })).toHaveAttribute('aria-expanded', 'false');
     expect(localStorage.getItem('sgp_sidebar_contraido')).toBe('1');
+  });
+});
+
+describe('AppLayout: luz sobre las tarjetas', () => {
+  it('should store the mouse position on the card under the pointer', () => {
+    const { container } = renderLayout();
+    const main = container.querySelector('main');
+    const tarjeta = document.createElement('div');
+    tarjeta.className = 'stat-card';
+    tarjeta.getBoundingClientRect = () => ({ left: 100, top: 50, width: 200, height: 80 });
+    main.appendChild(tarjeta);
+
+    fireEvent.mouseMove(tarjeta, { clientX: 130, clientY: 70 });
+
+    expect(tarjeta.style.getPropertyValue('--mx')).toBe('30px');
+    expect(tarjeta.style.getPropertyValue('--my')).toBe('20px');
+  });
+
+  it('should ignore the mouse when it is not over a card', () => {
+    const { container } = renderLayout();
+    const main = container.querySelector('main');
+
+    expect(() => fireEvent.mouseMove(main, { clientX: 10, clientY: 10 })).not.toThrow();
   });
 });

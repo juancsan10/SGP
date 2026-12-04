@@ -80,6 +80,8 @@ export const proyectosService = {
   getById:  (id)       => api.get(`/proyectos/${id}`),
   create:   (data)     => api.post('/proyectos', data),
   update:   (id, data) => api.put(`/proyectos/${id}`, data),
+  // Solo la descripción: también la usa el aprendiz con rol "Líder del proyecto".
+  updateDescripcion: (id, descripcion) => api.put(`/proyectos/${id}/descripcion`, { descripcion }),
   remove:   (id)       => api.delete(`/proyectos/${id}`),
 };
 

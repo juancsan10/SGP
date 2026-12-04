@@ -240,4 +240,23 @@ const getRevision = async (req, res) => {
   }
 };
 
-module.exports = { create, getAll, getById, update, remove, getRevision };
+// PUT /api/v1/proyectos/:id/descripcion
+// Cambia únicamente la descripción. La permite requireDescriptionEditor
+// (instructor responsable, administrador o aprendiz con rol "Líder del proyecto").
+const updateDescripcion = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const [result] = await db.query(
+      'UPDATE proyectos SET descripcion = ? WHERE id_proyecto = ?',
+      [req.body.descripcion, id]
+    );
+    if (result.affectedRows === 0) return res.status(404).json({ success: false, message: 'Proyecto no encontrado' });
+    await registrarCambio('proyectos', id, 'UPDATE', req.user?.id);
+    return res.json({ success: true, message: 'Descripción actualizada', data: { descripcion: req.body.descripcion } });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ success: false, message: 'Error interno del servidor' });
+  }
+};
+
+module.exports = { create, getAll, getById, update, remove, getRevision, updateDescripcion };

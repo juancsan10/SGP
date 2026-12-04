@@ -3,6 +3,7 @@
 // Funciones de utilidad y componentes compartidos
 // =====================================================
 import { useEffect, useRef, useState } from 'react';
+import './PantallaCarga.css'; // esqueletos (.sgp-sk)
 
 // ── Formatear fecha ───────────────────────────────────
 export function formatFecha(fecha) {
@@ -36,8 +37,18 @@ export function estadoBadge(estado) {
     'Atendida':         'badge-green', // NUEVO: solicitudes
   };
   const cls = mapa[estado] || 'badge-slate';
-  return <span className={`badge ${cls}`}>{estado || '—'}</span>;
+  // Los estados que piden atención del instructor laten suavemente.
+  const llamada = ALERTA_ESTADO[estado] ? ` ${ALERTA_ESTADO[estado]}` : '';
+  return <span className={`badge ${cls}${llamada}`}>{estado || '—'}</span>;
 }
+
+// Estados que se resaltan con un pulso: vencido/cancelado en rojo, revisión en ámbar.
+const ALERTA_ESTADO = {
+  'Vencido':             'badge-alerta',
+  'En Revisión':         'badge-atencion',
+  'En revisión':         'badge-atencion',
+  'Requiere corrección': 'badge-atencion',
+};
 
 // ── Badge de prioridad ────────────────────────────────
 export function prioridadBadge(prioridad) {
@@ -65,7 +76,35 @@ export function ProgressBar({ value = 0 }) {
 }
 
 // ── Componente: spinner de carga ──────────────────────
-export function LoadingCenter({ texto = 'Cargando…' }) {
+// variante: 'spinner' (por defecto), 'tarjetas' (cuadrícula de proyectos) o 'tabla'.
+// Las dos últimas muestran el esqueleto de lo que va a aparecer, así la página
+// no "salta" cuando llegan los datos.
+export function LoadingCenter({ texto = 'Cargando…', variante = 'spinner' }) {
+  if (variante === 'tarjetas') {
+    return (
+      <div className="page-body" role="status" aria-label={texto}>
+        <div className="projects-grid">
+          {[0, 1, 2, 3, 4, 5].map((n) => (
+            <div className="project-card sgp-sk-card" key={n} aria-hidden="true">
+              <div className="sgp-sk" style={{ height: 18, width: '60%' }} />
+              <div className="sgp-sk" style={{ height: 12, width: '95%' }} />
+              <div className="sgp-sk" style={{ height: 12, width: '70%' }} />
+              <div className="sgp-sk" style={{ height: 8, width: '100%', marginTop: 6 }} />
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+  if (variante === 'tabla') {
+    return (
+      <div className="page-body" role="status" aria-label={texto}>
+        <div className="card" style={{ padding: 18 }} aria-hidden="true">
+          {[0, 1, 2, 3, 4, 5, 6].map((n) => <div className="sgp-sk sgp-sk-row" key={n} />)}
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="loading-center">
       <div className="spinner" />

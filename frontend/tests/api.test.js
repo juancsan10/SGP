@@ -226,6 +226,7 @@ describe('cliente HTTP: contrato de rutas con el backend', () => {
     ['proyectosService.getRevision', () => proyectosService.getRevision(1), 'GET', '/api/v1/proyectos/1/revision'],
     ['proyectosService.getById', () => proyectosService.getById(1), 'GET', '/api/v1/proyectos/1'],
     ['proyectosService.update', () => proyectosService.update(1, {}), 'PUT', '/api/v1/proyectos/1'],
+    ['proyectosService.updateDescripcion', () => proyectosService.updateDescripcion(1, 'Texto'), 'PUT', '/api/v1/proyectos/1/descripcion', '', '{"descripcion":"Texto"}'],
     ['proyectosService.remove', () => proyectosService.remove(1), 'DELETE', '/api/v1/proyectos/1'],
     ['equiposService.getByProyecto', () => equiposService.getByProyecto(1), 'GET', '/api/v1/equipos/1'],
     ['equiposService.create', () => equiposService.create({}), 'POST', '/api/v1/equipos'],
