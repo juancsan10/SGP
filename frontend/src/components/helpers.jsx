@@ -36,8 +36,18 @@ export function estadoBadge(estado) {
     'Atendida':         'badge-green', // NUEVO: solicitudes
   };
   const cls = mapa[estado] || 'badge-slate';
-  return <span className={`badge ${cls}`}>{estado || '—'}</span>;
+  // Los estados que piden atención del instructor laten suavemente.
+  const llamada = ALERTA_ESTADO[estado] ? ` ${ALERTA_ESTADO[estado]}` : '';
+  return <span className={`badge ${cls}${llamada}`}>{estado || '—'}</span>;
 }
+
+// Estados que se resaltan con un pulso: vencido/cancelado en rojo, revisión en ámbar.
+const ALERTA_ESTADO = {
+  'Vencido':             'badge-alerta',
+  'En Revisión':         'badge-atencion',
+  'En revisión':         'badge-atencion',
+  'Requiere corrección': 'badge-atencion',
+};
 
 // ── Badge de prioridad ────────────────────────────────
 export function prioridadBadge(prioridad) {

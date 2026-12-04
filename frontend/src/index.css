@@ -707,6 +707,10 @@ tbody tr:hover td { background: var(--slate-50); }
   /* Insignia de pendientes que late */
   .badge-pulse { animation: pulse-ring 1.8s ease-out infinite; }
 
+  /* Insignias de estado que piden atención: latido lento (rojo = vencido, ámbar = revisión) */
+  .badge-alerta   { animation: pulse-ring 2.4s ease-out infinite; }
+  .badge-atencion { animation: pulse-ring-ambar 2.8s ease-out infinite; }
+
   /* Estado vacío: ícono que flota */
   .empty-state-icon { display: inline-block; animation: float 3s ease-in-out infinite; }
 
@@ -728,6 +732,7 @@ tbody tr:hover td { background: var(--slate-50); }
 @keyframes icon-bounce   { from { opacity: 0; transform: scale(.3); } to { opacity: 1; transform: none; } }
 @keyframes wiggle        { 0%,100% { transform: rotate(0); } 20% { transform: rotate(-14deg); } 40% { transform: rotate(12deg); } 60% { transform: rotate(-8deg); } 80% { transform: rotate(5deg); } }
 @keyframes pulse-ring    { 0% { box-shadow: 0 0 0 0 rgba(220,38,38,.45); } 70% { box-shadow: 0 0 0 8px rgba(220,38,38,0); } 100% { box-shadow: 0 0 0 0 rgba(220,38,38,0); } }
+@keyframes pulse-ring-ambar { 0% { box-shadow: 0 0 0 0 rgba(245,158,11,.45); } 70% { box-shadow: 0 0 0 7px rgba(245,158,11,0); } 100% { box-shadow: 0 0 0 0 rgba(245,158,11,0); } }
 @keyframes float         { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 
 /* Quien pide "reducir movimiento" no ve animaciones ni transiciones largas */
