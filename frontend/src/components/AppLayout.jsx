@@ -12,6 +12,7 @@ import { ConfirmModal } from './helpers.jsx';
 import ToastNotificaciones from './ToastNotificaciones.jsx';
 import BusquedaGlobal, { BotonBusqueda } from './BusquedaGlobal.jsx';
 import SelectorPaleta from './SelectorPaleta.jsx';
+import PanelNotas from './PanelNotas.jsx';
 import { leerPaleta, guardarPaleta, PALETA_POR_DEFECTO } from '../utils/paletas.js';
 import { getNavItems } from '../utils/navegacion.js';
 
@@ -218,6 +219,8 @@ export default function AppLayout() {
           <Outlet />
         </div>
       </main>
+
+      {(esAdmin || esInstructor) && <PanelNotas key={usuario?.id} idUsuario={usuario?.id} />}
 
       <SelectorPaleta
         abierto={selectorAbierto}
