@@ -83,7 +83,7 @@ export default function ProyectosPage() {
   // NUEVO: paginación del lado del cliente (no hay endpoint paginado aún para este listado)
   const proyectosPagina = proyectosFiltrados.slice(offset, offset + LIMITE);
 
-  if (loading) return <><PageHeader /><LoadingCenter /></>;
+  if (loading) return <><PageHeader /><LoadingCenter variante="tarjetas" /></>;
 
   return (
     <div>

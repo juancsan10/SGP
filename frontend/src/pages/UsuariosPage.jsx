@@ -226,7 +226,7 @@ export default function UsuariosPage() {
   if (loading && usuarios.length === 0) return (
     <div>
       <div className="page-header"><div className="page-header-left"><h1 className="page-title">Usuarios</h1></div></div>
-      <LoadingCenter />
+      <LoadingCenter variante="tabla" />
     </div>
   );
 

@@ -60,7 +60,7 @@ function TareasAprendiz() {
   if (loading) return (
     <div>
       <div className="page-header"><div className="page-header-left"><h1 className="page-title">Mis Tareas</h1></div></div>
-      <LoadingCenter />
+      <LoadingCenter variante="tabla" />
     </div>
   );
 
@@ -197,7 +197,7 @@ function TareasSupervision() {
   if (loading && tareas.length === 0) return (
     <div>
       <div className="page-header"><div className="page-header-left"><h1 className="page-title">Tareas</h1></div></div>
-      <LoadingCenter />
+      <LoadingCenter variante="tabla" />
     </div>
   );
 
