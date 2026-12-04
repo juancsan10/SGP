@@ -43,36 +43,33 @@ beforeEach(() => {
   vi.clearAllMocks();
 });
 
-describe('UsuariosPage: buscar por identificación', () => {
-  it('should find a user by cc and role and show his data', async () => {
-    const user = await abrirComoAdmin();
-    usuariosService.buscarPorIdentificacion.mockResolvedValue({ data: { data: { ...ANA, estado: 0 } } });
+describe('UsuariosPage: búsqueda unificada (Ctrl K)', () => {
+  it('should not show the old cc search card nor the separate text field', async () => {
+    await abrirComoAdmin();
 
-    await user.type(screen.getByPlaceholderText('Ej. 1098765001'), '10123.45 678');
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Rol a buscar' }), 'Aprendiz');
-    await user.click(screen.getByRole('button', { name: 'Buscar' }));
-
-    expect(usuariosService.buscarPorIdentificacion).toHaveBeenCalledWith('10123.45678', 'Aprendiz');
-    expect(await screen.findByText('Identificación:')).toBeInTheDocument();
-    expect(screen.getByText('Estado: Inactivo')).toBeInTheDocument();
+    expect(screen.queryByPlaceholderText('Ej. 1098765001')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Buscar por identificación/)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Buscar por nombre, cc, correo o proyecto/ })).toBeInTheDocument();
   });
 
-  it('should keep the search button disabled with less than 4 characters', async () => {
-    const user = await abrirComoAdmin();
+  it('should filter the table with the ?q= that the global search sends', async () => {
+    usuariosService.getAll.mockImplementation(() => lista([ANA]));
+    renderConSesion(<UsuariosPage />, { usuario: ADMIN, ruta: '/usuarios?q=1012345678' });
+    await screen.findByText('ana@sgpsena.local');
 
-    await user.type(screen.getByPlaceholderText('Ej. 1098765001'), '101');
-
-    expect(screen.getByRole('button', { name: 'Buscar' })).toBeDisabled();
+    await waitFor(() => expect(usuariosService.getAll).toHaveBeenCalledWith(expect.objectContaining({ q: '1012345678' })));
+    expect(screen.getByText(/Filtrando por «1012345678»/)).toBeInTheDocument();
   });
 
-  it('should show the message of the API when nobody has that cc', async () => {
-    const user = await abrirComoAdmin();
-    usuariosService.buscarPorIdentificacion.mockRejectedValue({ response: { data: { message: 'Usuario no encontrado' } } });
+  it('should clear the search with the chip', async () => {
+    const user = userEvent.setup();
+    usuariosService.getAll.mockImplementation(() => lista([ANA]));
+    renderConSesion(<UsuariosPage />, { usuario: ADMIN, ruta: '/usuarios?q=Ana' });
+    await screen.findByText('ana@sgpsena.local');
 
-    await user.type(screen.getByPlaceholderText('Ej. 1098765001'), '99999999');
-    await user.click(screen.getByRole('button', { name: 'Buscar' }));
+    await user.click(screen.getByRole('button', { name: 'Quitar búsqueda' }));
 
-    expect(await screen.findByText('Usuario no encontrado')).toBeInTheDocument();
+    expect(screen.queryByText(/Filtrando por/)).not.toBeInTheDocument();
   });
 });
 
@@ -111,7 +108,11 @@ describe('UsuariosPage: editar usuario', () => {
 
     expect(usuariosService.update).toHaveBeenCalledWith(7, expect.objectContaining({ apellidos: 'Ruiz Díaz', correo: 'ana@sgpsena.local' }));
     expect(await within(dialogo).findByText('Usuario actualizado')).toBeInTheDocument();
-    expect(usuariosService.getAll).toHaveBeenCalledTimes(2);
+    // La lista se vuelve a pedir DESPUÉS de guardar. No se cuenta el total de llamadas: la
+    // pantalla también pide la lista con un retraso de 350 ms al montarse y, en un equipo
+    // lento o con cobertura, esa llamada puede caer antes o después del guardado.
+    const ultimaLista = Math.max(...usuariosService.getAll.mock.invocationCallOrder);
+    expect(ultimaLista).toBeGreaterThan(usuariosService.update.mock.invocationCallOrder[0]);
   });
 
   it('should show the message of the API when the update is rejected', async () => {
