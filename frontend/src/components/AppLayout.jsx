@@ -11,6 +11,8 @@ import { useNotificaciones } from '../context/NotificacionesContext.jsx';
 import { ConfirmModal } from './helpers.jsx';
 import ToastNotificaciones from './ToastNotificaciones.jsx';
 import BusquedaGlobal, { BotonBusqueda } from './BusquedaGlobal.jsx';
+import SelectorPaleta from './SelectorPaleta.jsx';
+import { leerPaleta, guardarPaleta, PALETA_POR_DEFECTO } from '../utils/paletas.js';
 import { getNavItems } from '../utils/navegacion.js';
 
 // La preferencia de contraído/expandido se recuerda en este navegador.
@@ -32,6 +34,15 @@ export default function AppLayout() {
   const navItems  = getNavItems(esAdmin, esInstructor);
   const [contraido, setContraido] = useState(leerContraido);
   const [confirmarSalida, setConfirmarSalida] = useState(false);
+
+  // Paleta de colores elegida por esta persona (se recuerda por usuario en este navegador).
+  const [paleta, setPaleta] = useState(() => leerPaleta(usuario?.id));
+  const [selectorAbierto, setSelectorAbierto] = useState(false);
+  useEffect(() => { setPaleta(leerPaleta(usuario?.id)); }, [usuario?.id]);
+  function elegirPaleta(id) {
+    setPaleta(id);
+    guardarPaleta(usuario?.id, id);
+  }
 
   // La campana de «Notificaciones» se sacude cuando llega un aviso nuevo en vivo.
   // Se detecta por el id del último aviso flotante: al cargar la página la lista
@@ -89,7 +100,10 @@ export default function AppLayout() {
   }
 
   return (
-    <div className={`app-layout ${rolClase} ${contraido ? 'sidebar-contraido' : ''}`}>
+    <div
+      className={`app-layout ${rolClase} ${contraido ? 'sidebar-contraido' : ''}`}
+      data-paleta={paleta === PALETA_POR_DEFECTO ? undefined : paleta}
+    >
       {/* ── Sidebar ───────────────────────────────── */}
       <aside className="sidebar">
         {/* Logo + botón para contraer/expandir */}
@@ -167,6 +181,15 @@ export default function AppLayout() {
           </div>
           <button
             className="nav-link"
+            onClick={() => setSelectorAbierto(true)}
+            style={{ marginTop: 4 }}
+            title={contraido ? 'Paleta de colores' : undefined}
+          >
+            <span className="icon">🎨</span>
+            <span className="nav-label">Paleta de colores</span>
+          </button>
+          <button
+            className="nav-link"
             onClick={() => setConfirmarSalida(true)}
             style={{ marginTop: 4 }}
             title={contraido ? 'Cerrar sesión' : undefined}
@@ -195,6 +218,13 @@ export default function AppLayout() {
           <Outlet />
         </div>
       </main>
+
+      <SelectorPaleta
+        abierto={selectorAbierto}
+        actual={paleta}
+        onElegir={elegirPaleta}
+        onCerrar={() => setSelectorAbierto(false)}
+      />
 
       {/* NUEVO: confirmación antes de cerrar sesión */}
       <ConfirmModal

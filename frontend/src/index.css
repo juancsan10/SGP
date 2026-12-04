@@ -1108,3 +1108,56 @@ tbody tr:hover td { background: var(--slate-50); }
   .aviso-fijado { animation: aviso-entra .45s var(--ease-out) backwards; }
   @keyframes aviso-entra { from { opacity: 0; transform: translateY(-6px) scale(.98); } to { opacity: 1; transform: none; } }
 }
+
+/* ── Paletas elegidas por cada persona ───────────────────────
+   Cambian el acento (--role-primary), el fondo de la página y el
+   color del menú. Los colores de estado (verde/ámbar/rojo/azul) NO
+   cambian: siguen significando lo mismo en cualquier paleta.
+   Mantener en sincronía con src/utils/paletas.js. ───────────── */
+.app-layout[data-paleta="esmeralda"] { --role-primary:#047857; --role-secondary:#065f46; --paleta-fondo:#f5fbf9; --paleta-menu:#11251f; }
+.app-layout[data-paleta="oceano"] { --role-primary:#0369a1; --role-secondary:#075985; --paleta-fondo:#f5f9fb; --paleta-menu:#111e25; }
+.app-layout[data-paleta="indigo"] { --role-primary:#4f46e5; --role-secondary:#4338ca; --paleta-fondo:#f5f5fb; --paleta-menu:#121125; }
+.app-layout[data-paleta="violeta"] { --role-primary:#7c3aed; --role-secondary:#6d28d9; --paleta-fondo:#f7f5fb; --paleta-menu:#181125; }
+.app-layout[data-paleta="rosa"] { --role-primary:#be185d; --role-secondary:#9d174d; --paleta-fondo:#fbf5f7; --paleta-menu:#251119; }
+.app-layout[data-paleta="atardecer"] { --role-primary:#c2410c; --role-secondary:#9a3412; --paleta-fondo:#fbf7f5; --paleta-menu:#251711; }
+.app-layout[data-paleta="turquesa"] { --role-primary:#0f766e; --role-secondary:#115e59; --paleta-fondo:#f5fbfb; --paleta-menu:#112523; }
+.app-layout[data-paleta="grafito"] { --role-primary:#334155; --role-secondary:#1e293b; --paleta-fondo:#f5f7fb; --paleta-menu:#111925; }
+
+.app-layout[data-paleta] .main-content { background: var(--paleta-fondo); }
+.app-layout[data-paleta] .sidebar { background: var(--paleta-menu); }
+.app-layout[data-paleta] :focus-visible { outline-color: var(--role-primary); }
+.app-layout[data-paleta] .form-input:focus,
+.app-layout[data-paleta] .form-select:focus,
+.app-layout[data-paleta] .form-textarea:focus {
+  border-color: var(--role-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--role-primary) 18%, transparent);
+}
+.app-layout[data-paleta] .spinner { border-top-color: var(--role-primary); }
+@media (prefers-reduced-motion: no-preference) {
+  .app-layout[data-paleta] .main-content, .app-layout[data-paleta] .sidebar { transition: background-color .4s ease; }
+}
+
+/* ── Selector de paleta ───────────────────────────────────── */
+.paleta-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.paleta-op {
+  display: flex; flex-direction: column; gap: 8px; align-items: stretch;
+  padding: 8px; background: var(--white); text-align: left;
+  border: 2px solid var(--slate-200); border-radius: var(--radius-md);
+  font-size: 12.5px; font-weight: 600; color: var(--slate-700);
+  transition: border-color var(--dur-fast), box-shadow var(--dur-fast), transform var(--dur-fast);
+}
+.paleta-op:hover { border-color: var(--slate-300); box-shadow: var(--shadow-sm); }
+.paleta-op[aria-pressed="true"] { border-color: var(--role-primary, var(--green-600)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--role-primary, #059669) 18%, transparent); }
+.paleta-op:focus-visible { outline: 2px solid var(--role-primary, var(--green-500)); outline-offset: 2px; }
+.paleta-prev {
+  display: grid; grid-template-columns: 22% 1fr; height: 46px;
+  border-radius: 6px; overflow: hidden; border: 1px solid var(--slate-200);
+}
+.paleta-prev-menu { display: block; }
+.paleta-prev-cuerpo { display: flex; flex-direction: column; justify-content: center; gap: 5px; padding: 0 8px; }
+.paleta-prev-cuerpo i { display: block; height: 7px; border-radius: 4px; }
+.paleta-prev-cuerpo i:first-child { width: 55%; }
+.paleta-prev-cuerpo i:last-child { width: 32%; opacity: .55; }
+.paleta-nombre { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.paleta-nombre .paleta-marca { color: var(--role-primary, var(--green-600)); font-weight: 800; }
+@media (max-width: 520px) { .paleta-grid { grid-template-columns: repeat(2, 1fr); } }

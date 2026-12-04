@@ -566,8 +566,8 @@ export default function ProyectoDetallePage() {
               onClick={() => setTab(t)}
               style={{
                 padding:'10px 18px', border:'none', background:'transparent',
-                borderBottom: tab===t ? '2px solid var(--green-600)' : '2px solid transparent',
-                color: tab===t ? 'var(--green-600)' : 'var(--slate-500)',
+                borderBottom: tab===t ? '2px solid var(--role-primary, var(--green-600))' : '2px solid transparent',
+                color: tab===t ? 'var(--role-primary, var(--green-600))' : 'var(--slate-500)',
                 fontWeight: tab===t ? 600 : 400,
                 fontSize:13, cursor:'pointer', transition:'all .15s',
               }}
