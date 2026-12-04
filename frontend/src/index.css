@@ -820,13 +820,23 @@ tbody tr:hover td { background: var(--slate-50); }
 @keyframes toastSlideIn {
   from {
     opacity: 0;
-    transform: translateY(16px) scale(0.96);
+    transform: translateX(28px) scale(0.96);
   }
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
   }
 }
+
+/* Barra de cuenta regresiva del aviso (dura lo mismo que el temporizador: 6 s) */
+.toast-barra {
+  position: absolute; left: 0; bottom: 0; height: 3px; width: 100%;
+  opacity: .55; transform-origin: left center; display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .toast-barra { display: block; animation: toast-cuenta 6s linear forwards; }
+}
+@keyframes toast-cuenta { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 
 .notif-card-new {
   animation: highlightNew 2.5s ease-out forwards;

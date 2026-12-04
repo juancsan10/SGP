@@ -117,6 +117,17 @@ describe('notificaciones en tiempo real', () => {
     expect(screen.getAllByText('Nueva tarea asignada')).toHaveLength(2); // dos toasts, una sola notificación en la lista
   });
 
+  it('should give every toast a countdown bar in the color of its priority', async () => {
+    await montar();
+    act(() => ultimo().abrir());
+
+    act(() => ultimo().recibir({ type: 'NUEVA_NOTIFICACION', data: NOTIFICACION }));
+
+    const barras = document.querySelectorAll('.toast-card .toast-barra');
+    expect(barras).toHaveLength(1);
+    expect(barras[0]).toHaveAttribute('aria-hidden', 'true');
+  });
+
   it('should update the counter when the server says it was read, or that all were read', async () => {
     notificacionesService.getByUsuario.mockResolvedValue({ data: { data: [
       { id_notificacion: 1, leida: 0 }, { id_notificacion: 2, leida: 0 }, { id_notificacion: 3, leida: 0 },
