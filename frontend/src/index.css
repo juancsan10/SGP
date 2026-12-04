@@ -709,6 +709,11 @@ tbody tr:hover td { background: var(--slate-50); }
   .modal-icon { animation: icon-bounce .5s var(--ease-spring) .08s backwards; }
   .confirm-icon.advertencia > span, .confirm-icon.peligro > span { display: inline-block; animation: wiggle .6s ease .5s; }
 
+  /* Aviso de éxito: la marca ✓ aparece con rebote y un anillo que se expande */
+  .alert-success::before {
+    animation: check-pop .5s var(--ease-spring) .1s backwards, check-ring .9s ease-out .2s backwards;
+  }
+
   /* Campana de notificaciones: se sacude al llegar un aviso nuevo */
   .campana-sacude { transform-origin: 50% 10%; animation: campana 1s var(--ease-out); }
 
@@ -741,6 +746,8 @@ tbody tr:hover td { background: var(--slate-50); }
 @keyframes pulse-ring    { 0% { box-shadow: 0 0 0 0 rgba(220,38,38,.45); } 70% { box-shadow: 0 0 0 8px rgba(220,38,38,0); } 100% { box-shadow: 0 0 0 0 rgba(220,38,38,0); } }
 @keyframes pulse-ring-ambar { 0% { box-shadow: 0 0 0 0 rgba(245,158,11,.45); } 70% { box-shadow: 0 0 0 7px rgba(245,158,11,0); } 100% { box-shadow: 0 0 0 0 rgba(245,158,11,0); } }
 @keyframes campana      { 0%,100% { transform: rotate(0); } 15% { transform: rotate(16deg); } 30% { transform: rotate(-13deg); } 45% { transform: rotate(9deg); } 60% { transform: rotate(-6deg); } 75% { transform: rotate(3deg); } }
+@keyframes check-pop    { from { opacity: 0; transform: scale(.2) rotate(-40deg); } to { opacity: 1; transform: none; } }
+@keyframes check-ring    { 0% { box-shadow: 0 0 0 0 rgba(5,150,105,.45); } 100% { box-shadow: 0 0 0 10px rgba(5,150,105,0); } }
 @keyframes float         { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 
 /* Quien pide "reducir movimiento" no ve animaciones ni transiciones largas */
