@@ -77,7 +77,7 @@ describe('Descripción del proyecto en el Resumen', () => {
     const user = userEvent.setup();
     abrir(APRENDIZ, [miembro('líder del proyecto')], { ...PROYECTO, descripcion: null });
 
-    expect(await screen.findByText('Este proyecto aún no tiene descripción.')).toBeInTheDocument();
+    expect(await screen.findByText(/Este proyecto aún no tiene descripción/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Agregar descripción/ }));
     await user.type(screen.getByLabelText('Descripción del proyecto'), 'Primera descripción');
     await user.click(screen.getByRole('button', { name: 'Guardar descripción' }));
@@ -120,5 +120,37 @@ describe('Descripción del proyecto en el Resumen', () => {
     abrir(usuario, equipo);
     expect(await screen.findByText('Gestión de proyectos formativos')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /descripción/i })).not.toBeInTheDocument();
+  });
+
+  it('should show the description in its own section, rendering Markdown for everyone', async () => {
+    abrir(APRENDIZ, [miembro('Desarrollador')], { ...PROYECTO, descripcion: '# Objetivo\n\nUn **sistema** con:\n\n- roles\n- reportes' });
+
+    const seccion = await screen.findByRole('region', { name: 'Descripción' });
+    expect(seccion.querySelector('h3')).toHaveTextContent('Objetivo');
+    expect(seccion.querySelector('.md strong')).toHaveTextContent('sistema');
+    expect(seccion.querySelectorAll('li')).toHaveLength(2);
+    // ya no está dentro de "Información general"
+    expect(screen.getByText('Información general').closest('.card')).not.toContainElement(seccion);
+  });
+
+  it('should let the leader use the format tools and preview the result before saving', async () => {
+    const user = userEvent.setup();
+    abrir(APRENDIZ, [miembro('Líder del proyecto')], { ...PROYECTO, descripcion: 'Base' });
+    await user.click(await screen.findByRole('button', { name: /Editar descripción/ }));
+
+    const campo = screen.getByLabelText('Descripción del proyecto');
+    await user.clear(campo);
+    await user.click(screen.getByRole('button', { name: 'Negrita' }));
+    expect(campo).toHaveValue('**texto en negrita**');
+    await user.type(campo, '{End}{Enter}{Enter}- punto uno');
+
+    await user.click(screen.getByRole('tab', { name: 'Vista previa' }));
+    const previa = screen.getByLabelText('Vista previa');
+    expect(previa.querySelector('strong')).toHaveTextContent('texto en negrita');
+    expect(previa.querySelector('li')).toHaveTextContent('punto uno');
+    expect(screen.queryByLabelText('Descripción del proyecto')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Guardar descripción' }));
+    expect(api.proyectosService.updateDescripcion).toHaveBeenCalledWith('1', '**texto en negrita**\n\n- punto uno');
   });
 });

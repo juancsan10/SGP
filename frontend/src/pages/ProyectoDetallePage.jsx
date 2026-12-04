@@ -600,11 +600,11 @@ export default function ProyectoDetallePage() {
 
         {/* ─────── RESUMEN ─────────────────────────── */}
         {tab === 'Resumen' && (
+          <>
           <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:16 }}>
             <div className="card">
               <div className="card-header"><span>📋</span><strong>Información general</strong></div>
               <div className="card-body">
-                <InfoRow label="Descripción" value={<DescripcionProyecto descripcion={proyecto.descripcion} puedeEditar={esLider} onGuardar={guardarDescripcion} />} />
                 <InfoRow label="Estado"      value={estadoBadge(proyecto.estado)} />
                 <InfoRow label="Avance"      value={<ProgressBar value={parseFloat(proyecto.porcentaje_avance)||0} />} />
                 <InfoRow label="Inicio"      value={formatFecha(proyecto.fecha_inicio)} />
@@ -623,6 +623,11 @@ export default function ProyectoDetallePage() {
               </div>
             </div>
           </div>
+          {/* Descripción en Markdown, con su propio apartado; la edita el aprendiz líder */}
+          <div style={{ marginTop:16 }}>
+            <DescripcionProyecto descripcion={proyecto.descripcion} puedeEditar={esLider} onGuardar={guardarDescripcion} />
+          </div>
+          </>
         )}
 
         {/* ─────── FASES ───────────────────────────── */}
