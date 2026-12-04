@@ -74,20 +74,64 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 3rem;
-  height: 3rem;
-  border-radius: var(--radius-md, 10px);
-  background: linear-gradient(145deg, var(--sgp-green-light), var(--sgp-green));
-  border: 1px solid rgba(111, 231, 196, 0.35);
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 10px 26px -10px rgba(57, 169, 0, 0.6);
   margin-bottom: 1.5rem;
 }
 
-.sgp-login__mark-glyph {
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 1rem;
-  letter-spacing: 0.02em;
-  color: var(--sgp-text);
+.sgp-login__mark img { width: 2.1rem; height: auto; display: block; }
+
+/* Lluvia de estrellas suave */
+.sgp-login__stars {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.sgp-login__star {
+  position: absolute;
+  border-radius: 50%;
+  background: #cffbe9;
+  opacity: 0.35;
+}
+
+.sgp-login__meteor {
+  position: absolute;
+  top: -20%;
+  width: 1.5px;
+  opacity: 0;
+  border-radius: 2px;
+  background: linear-gradient(to bottom, transparent, rgba(207, 251, 233, 0.75));
+  transform: rotate(18deg) translateY(-30vh);
+}
+
+.sgp-login__meteor::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: -1px;
+  width: 3.5px;
+  height: 3.5px;
+  border-radius: 50%;
+  background: #e6fff5;
+  box-shadow: 0 0 8px 2px rgba(111, 231, 196, 0.55);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sgp-login__star { animation: sgp-twinkle ease-in-out infinite; }
+  .sgp-login__meteor { animation: sgp-meteor linear infinite; }
+}
+
+@keyframes sgp-twinkle { 0%, 100% { opacity: 0.12; } 50% { opacity: 0.6; } }
+@keyframes sgp-meteor {
+  0%   { opacity: 0; transform: rotate(18deg) translateY(-30vh); }
+  10%  { opacity: var(--o); }
+  80%  { opacity: var(--o); }
+  100% { opacity: 0; transform: rotate(18deg) translateY(150vh); }
 }
 
 .sgp-login__headline {

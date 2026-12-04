@@ -10,9 +10,27 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { authService } from '../services/api.js';
 import PasswordRecovery from '../components/PasswordRecovery.jsx';
 import Character from '../components/characters/Character.jsx';
+import PantallaCarga from '../components/PantallaCarga.jsx';
+import logoSgp from '../assets/sgp-logo.png';
 import './LoginPage.css';
 
 const LAST_EMAIL_KEY = 'sgp_last_email';
+
+// Estrellas fugaces suaves (valores fijos para que el render sea estable)
+const METEOROS = Array.from({ length: 14 }, (_, i) => ({
+  x: (i * 37 + 11) % 100,
+  largo: 70 + ((i * 29) % 60),
+  dur: 9 + ((i * 7) % 6),
+  delay: -((i * 13) % 14),
+  op: 0.28 + ((i * 11) % 25) / 100,
+}));
+const ESTRELLAS = Array.from({ length: 32 }, (_, i) => ({
+  x: (i * 53 + 7) % 100,
+  y: (i * 31 + 13) % 100,
+  size: 1 + (i % 3 === 0 ? 1 : 0),
+  dur: 3 + (i % 5),
+  delay: -((i * 3) % 7),
+}));
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -27,6 +45,7 @@ export default function LoginPage() {
   const [mounted, setMounted] = useState(false);
   const [reaction, setReaction] = useState('idle'); // idle | typing | side | closed | surprise | happy
   const [tilted, setTilted] = useState(false);
+  const [entrando, setEntrando] = useState(false);
 
   const [resetOpen, setResetOpen] = useState(false);
 
@@ -69,7 +88,8 @@ export default function LoginPage() {
 
       login(token, usuario);
       setReaction('happy');
-      setTimeout(() => navigate('/dashboard'), 500);
+      setEntrando(true);
+      setTimeout(() => navigate('/dashboard'), 1800);
     } catch (err) {
       setStatus('idle');
       // Si es un error de validación, el detalle viene en errors[] y "message"
@@ -81,12 +101,29 @@ export default function LoginPage() {
 
   return (
     <div className={`sgp-login ${mounted ? 'is-mounted' : ''}`}>
+      {entrando && <PantallaCarga />}
       <section className="sgp-login__hero">
         <div className="sgp-login__grid" aria-hidden="true" />
+        <div className="sgp-login__stars" aria-hidden="true">
+          {ESTRELLAS.map((e, i) => (
+            <i
+              key={`e${i}`}
+              className="sgp-login__star"
+              style={{ left: `${e.x}%`, top: `${e.y}%`, width: e.size, height: e.size, animationDuration: `${e.dur}s`, animationDelay: `${e.delay}s` }}
+            />
+          ))}
+          {METEOROS.map((m, i) => (
+            <i
+              key={`m${i}`}
+              className="sgp-login__meteor"
+              style={{ left: `${m.x}%`, height: m.largo, animationDuration: `${m.dur}s`, animationDelay: `${m.delay}s`, '--o': m.op }}
+            />
+          ))}
+        </div>
 
         <div className="sgp-login__hero-content">
           <div className="sgp-login__mark">
-            <span className="sgp-login__mark-glyph">SGP</span>
+            <img src={logoSgp} alt="SGP" width="40" height="44" />
           </div>
           <h1 className="sgp-login__headline">Gestiona tu Proyecto SENA</h1>
           <p className="sgp-login__subhead">

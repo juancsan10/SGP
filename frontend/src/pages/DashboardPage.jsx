@@ -7,6 +7,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { proyectosService, tareasService, mensajesService } from '../services/api.js';
 import { estadoBadge, prioridadBadge, formatFecha, NumeroAnimado } from '../components/helpers.jsx';
+import '../components/PantallaCarga.css';
 
 export default function DashboardPage() {
   const { usuario, esAdmin } = useAuth();
@@ -55,7 +56,22 @@ export default function DashboardPage() {
             <h1 className="page-title">Inicio</h1>
           </div>
         </div>
-        <div className="loading-center"><div className="spinner" /><span>Cargando datos…</span></div>
+        <div className="page-body" role="status" aria-label="Cargando datos…">
+          <div className="stats-grid">
+            {[0, 1, 2, 3, 4].map((n) => (
+              <div className="stat-card sgp-sk-stat" key={n}>
+                <div className="sgp-sk" />
+                <div className="sgp-sk-lines">
+                  <div className="sgp-sk" style={{ height: 22, width: '45%' }} />
+                  <div className="sgp-sk" style={{ height: 12, width: '75%' }} />
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="card" style={{ padding: 18, marginTop: 18 }}>
+            {[0, 1, 2, 3, 4].map((n) => <div className="sgp-sk sgp-sk-row" key={n} />)}
+          </div>
+        </div>
       </div>
     );
   }
