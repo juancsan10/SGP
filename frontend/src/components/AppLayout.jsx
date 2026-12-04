@@ -13,6 +13,8 @@ import ToastNotificaciones from './ToastNotificaciones.jsx';
 import BusquedaGlobal, { BotonBusqueda } from './BusquedaGlobal.jsx';
 import SelectorPaleta from './SelectorPaleta.jsx';
 import PanelNotas from './PanelNotas.jsx';
+import SelectorFoto from './SelectorFoto.jsx';
+import { leerFoto, guardarFoto } from '../utils/foto.js';
 import { leerPaleta, guardarPaleta, PALETA_POR_DEFECTO } from '../utils/paletas.js';
 import { getNavItems } from '../utils/navegacion.js';
 
@@ -45,8 +47,16 @@ export default function AppLayout() {
     guardarPaleta(usuario?.id, id);
   }
 
-  // Menú de la cuenta (foto y paleta), contraído por defecto.
+  // Foto de perfil (en lugar de las iniciales) y menú de la cuenta, que empieza contraído.
+  const [foto, setFoto] = useState(() => leerFoto(usuario?.id));
+  const [fotoAbierta, setFotoAbierta] = useState(false);
   const [cuentaAbierta, setCuentaAbierta] = useState(false);
+  useEffect(() => { setFoto(leerFoto(usuario?.id)); }, [usuario?.id]);
+  function guardarFotoPerfil(dataUrl) {
+    if (!guardarFoto(usuario?.id, dataUrl)) return false;
+    setFoto(dataUrl);
+    return true;
+  }
 
   // La campana de «Notificaciones» se sacude cuando llega un aviso nuevo en vivo.
   // Se detecta por el id del último aviso flotante: al cargar la página la lista
@@ -184,7 +194,9 @@ export default function AppLayout() {
             title={contraido ? `${usuario?.nombres ?? ''} ${usuario?.apellidos ?? ''} · ${usuario?.rol ?? ''}` : undefined}
             onClick={() => setCuentaAbierta((a) => !a)}
           >
-            <span className="sidebar-avatar">{initials}</span>
+            <span className={`sidebar-avatar ${foto ? 'con-foto' : ''}`}>
+              {foto ? <img src={foto} alt="" /> : initials}
+            </span>
             <span className="sidebar-user-info">
               <span className="sidebar-user-name">{usuario?.nombres} {usuario?.apellidos}</span>
               <span className="sidebar-user-role">{usuario?.rol}</span>
@@ -193,6 +205,10 @@ export default function AppLayout() {
           </button>
           <div id="menu-cuenta" className={`menu-cuenta ${cuentaAbierta ? 'abierto' : ''}`} aria-hidden={!cuentaAbierta} inert={cuentaAbierta ? undefined : ''}>
             <div className="menu-cuenta-interior">
+              <button type="button" className="nav-link" onClick={() => setFotoAbierta(true)} title={contraido ? 'Foto de perfil' : undefined}>
+                <span className="icon">📷</span>
+                <span className="nav-label">Foto de perfil</span>
+              </button>
               <button type="button" className="nav-link" onClick={() => setSelectorAbierto(true)} title={contraido ? 'Paleta de colores' : undefined}>
                 <span className="icon">🎨</span>
                 <span className="nav-label">Paleta de colores</span>
@@ -231,6 +247,14 @@ export default function AppLayout() {
       </main>
 
       {(esAdmin || esInstructor) && <PanelNotas key={usuario?.id} idUsuario={usuario?.id} />}
+
+      <SelectorFoto
+        abierto={fotoAbierta}
+        actual={foto}
+        iniciales={initials}
+        onGuardar={guardarFotoPerfil}
+        onCerrar={() => setFotoAbierta(false)}
+      />
 
       <SelectorPaleta
         abierto={selectorAbierto}
