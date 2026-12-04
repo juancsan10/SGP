@@ -8,8 +8,8 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { proyectosService, usuariosService } from '../services/api.js';
 import { estadoBadge, ProgressBar, LoadingCenter, EmptyState, formatFecha, Pagination, ModalHeader, NotaObligatorios, useModalAccesible } from '../components/helpers.jsx';
 import { filtrarProyectos } from '../utils/filtros.js';
-
-const LIMITE = 6; // NUEVO: tamaño de página (paginación aplicada a todos los roles)
+import { SelectorVistas, TarjetaProyecto, TableroProyectos, ListaProyectos } from '../components/VistasProyectos.jsx';
+import { leerVista, guardarVista, tamanoPagina, VISTA_POR_DEFECTO } from '../utils/vistaProyectos.js';
 
 export default function ProyectosPage() {
   const { esAdmin, esInstructor, usuario } = useAuth();
@@ -25,6 +25,10 @@ export default function ProyectosPage() {
   const [error,       setError]       = useState('');
   const [filtro,      setFiltro]      = useState('');
   const [offset,      setOffset]      = useState(0); // NUEVO: paginación
+  // Administrador e Instructor eligen cómo ver los proyectos; el Aprendiz ve las tarjetas de siempre.
+  const puedeElegirVista = esAdmin || esInstructor;
+  const [preferencia, setPreferencia] = useState(() => leerVista(usuario?.id));
+  const vista = puedeElegirVista ? preferencia : VISTA_POR_DEFECTO;
 
   async function cargar() {
     setLoading(true);
@@ -79,9 +83,19 @@ export default function ProyectosPage() {
     }
   }
 
+  function cambiarVista(parcial) {
+    const nueva = { ...preferencia, ...parcial };
+    setPreferencia(nueva);
+    guardarVista(usuario?.id, nueva);
+    setOffset(0);
+  }
+
   const proyectosFiltrados = filtrarProyectos(proyectos, filtro);
-  // NUEVO: paginación del lado del cliente (no hay endpoint paginado aún para este listado)
-  const proyectosPagina = proyectosFiltrados.slice(offset, offset + LIMITE);
+  // NUEVO: paginación del lado del cliente (no hay endpoint paginado aún para este listado).
+  // El tablero muestra todos los proyectos: cada columna es un estado.
+  const limite = tamanoPagina(vista);
+  const proyectosPagina = limite === Infinity ? proyectosFiltrados : proyectosFiltrados.slice(offset, offset + limite);
+  const abrirProyecto = (p) => navigate(`/proyectos/${p.id_proyecto}`);
 
   if (loading) return <><PageHeader /><LoadingCenter variante="tarjetas" /></>;
 
@@ -98,8 +112,8 @@ export default function ProyectosPage() {
       </div>
 
       <div className="page-body">
-        {/* Filtro */}
-        <div style={{ marginBottom: 20 }}>
+        {/* Filtro y forma de ver */}
+        <div className="vistas-barra">
           <input
             className="form-input"
             placeholder="🔍  Buscar por nombre o instructor…"
@@ -107,6 +121,14 @@ export default function ProyectosPage() {
             onChange={e => setFiltro(e.target.value)}
             style={{ maxWidth: 360 }}
           />
+          {puedeElegirVista && (
+            <SelectorVistas
+              vista={vista.vista}
+              columnas={vista.columnas}
+              onVista={(v) => cambiarVista({ vista: v })}
+              onColumnas={(c) => cambiarVista({ columnas: c })}
+            />
+          )}
         </div>
 
         {proyectosFiltrados.length === 0 ? (
@@ -119,35 +141,24 @@ export default function ProyectosPage() {
           />
         ) : (
           <>
-          <div className="projects-grid">
-            {proyectosPagina.map(p => (
-              <div key={p.id_proyecto} className="project-card">
-                <div className="project-card-header">
-                  <div>
-                    <div className="project-card-title">{p.nombre}</div>
-                    <div className="project-card-desc">{p.descripcion || 'Sin descripción'}</div>
-                  </div>
-                  {estadoBadge(p.estado)}
-                </div>
-                <div className="project-card-meta">
-                  <ProgressBar value={parseFloat(p.porcentaje_avance) || 0} />
-                </div>
-                <div className="project-card-footer">
-                  <div className="project-card-instructor">
-                    👤 {p.instructor} · 📅 {formatFecha(p.fecha_inicio)}
-                  </div>
-                  <button
-                    className="btn btn-secondary btn-sm"
-                    onClick={() => navigate(`/proyectos/${p.id_proyecto}`)}
-                  >
-                    Ver detalles
-                  </button>
-                </div>
+          <div key={`${vista.vista}-${vista.columnas}`} className="vista-contenido">
+            {vista.vista === 'tarjetas' && (
+              <div
+                className={`projects-grid ${vista.columnas === 'auto' ? '' : 'projects-grid--cols'}`}
+                data-cols={vista.columnas === 'auto' ? undefined : vista.columnas}
+              >
+                {proyectosPagina.map(p => (
+                  <TarjetaProyecto key={p.id_proyecto} p={p} onAbrir={abrirProyecto} />
+                ))}
               </div>
-            ))}
+            )}
+            {vista.vista === 'tablero' && <TableroProyectos proyectos={proyectosFiltrados} onAbrir={abrirProyecto} />}
+            {vista.vista === 'lista' && <ListaProyectos proyectos={proyectosPagina} onAbrir={abrirProyecto} />}
           </div>
-          {/* NUEVO: paginación numerada, igual patrón que Usuarios */}
-          <Pagination total={proyectosFiltrados.length} limit={LIMITE} offset={offset} onChange={setOffset} />
+          {/* NUEVO: paginación numerada, igual patrón que Usuarios (el tablero no se pagina) */}
+          {limite !== Infinity && (
+            <Pagination total={proyectosFiltrados.length} limit={limite} offset={offset} onChange={setOffset} />
+          )}
           </>
         )}
       </div>

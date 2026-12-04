@@ -614,12 +614,57 @@ tbody tr:hover td { background: var(--slate-50); }
 }
 .project-card-progress { display: flex; align-items: center; gap: 8px; font-size: 12px; }
 .project-card-progress span { color: var(--slate-500); font-weight: 600; flex-shrink: 0; }
+/* ── Formas de ver los proyectos (Administrador / Instructor) ── */
+.vistas-barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+.vistas-barra .form-input { flex: 1 1 260px; }
+.vistas-controles { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.vistas-columnas .segmentado-opcion { min-width: 34px; justify-content: center; }
+.projects-grid--cols { grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); }
+.projects-grid--cols[data-cols="2"] { --cols: 2; }
+.projects-grid--cols[data-cols="3"] { --cols: 3; }
+.projects-grid--cols[data-cols="4"] { --cols: 4; }
+@media (max-width: 1200px) { .projects-grid--cols[data-cols="4"] { --cols: 3; } }
+@media (max-width: 980px)  { .projects-grid--cols[data-cols="3"], .projects-grid--cols[data-cols="4"] { --cols: 2; } }
+@media (max-width: 660px)  { .projects-grid--cols { --cols: 1 !important; } }
+
+/* Tablero: una columna por estado, con desplazamiento horizontal si no caben */
+.tablero {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(250px, 1fr);
+  gap: 14px; align-items: start; overflow-x: auto; padding: 2px 2px 12px;
+  scroll-snap-type: x proximity;
+}
+.tablero-col {
+  background: var(--slate-100); border-radius: var(--radius-lg); border-top: 3px solid var(--col-color, var(--slate-400));
+  padding: 10px; display: flex; flex-direction: column; gap: 10px; min-height: 110px; scroll-snap-align: start;
+}
+.tablero-col-head { display: flex; align-items: center; gap: 8px; padding: 4px 4px 2px; }
+.tablero-col-head h3 { font-size: 13px; font-weight: 700; color: var(--slate-800); }
+.tablero-punto { width: 9px; height: 9px; border-radius: 50%; background: var(--col-color, var(--slate-400)); flex-shrink: 0; }
+.tablero-conteo {
+  margin-left: auto; min-width: 24px; text-align: center; padding: 1px 9px; border-radius: 99px;
+  background: var(--white); font-size: 12px; font-weight: 700; color: var(--slate-600); box-shadow: var(--shadow-sm);
+}
+.tablero-vacio {
+  border: 1.5px dashed var(--slate-300); border-radius: var(--radius-md);
+  padding: 18px 10px; text-align: center; font-size: 12px; color: var(--slate-400);
+}
+.project-card--compacta { padding: 14px; }
+.project-card--compacta .project-card-meta { margin-top: 10px; padding-top: 10px; }
+.project-card--compacta .project-card-footer { margin-top: 10px; padding-top: 10px; }
+
+/* Lista */
+.fila-clic { cursor: pointer; }
+.fila-clic:hover td { background: var(--slate-50); }
+.lista-desc { font-size: 12px; color: var(--slate-500); max-width: 360px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
 .project-card-footer {
   display: flex; justify-content: space-between;
   align-items: center; margin-top: 14px;
   padding-top: 14px; border-top: 1px solid var(--slate-100);
 }
-.project-card-instructor { font-size: 11.5px; color: var(--slate-500); }
+.project-card-instructor { font-size: 11.5px; color: var(--slate-500); min-width: 0; }
+.project-card-footer { gap: 10px; }
+.project-card-footer .btn { flex-shrink: 0; }
 
 /* ── Movimiento (ampliado) ───────────────────────────────────
    Todo va dentro de prefers-reduced-motion: no-preference, así que
@@ -729,6 +774,19 @@ tbody tr:hover td { background: var(--slate-50); }
   /* Campana de notificaciones: se sacude al llegar un aviso nuevo */
   .campana-sacude { transform-origin: 50% 10%; animation: campana 1s var(--ease-out); }
 
+  /* Cambio de vista: el contenido nuevo entra con un fundido; el tablero en cascada */
+  .vista-contenido { animation: fade-up var(--dur-base) var(--ease-out) backwards; }
+  .tablero-col { animation: fade-up .5s var(--ease-out) backwards; }
+  .tablero-col:nth-child(2) { animation-delay: 60ms; }
+  .tablero-col:nth-child(3) { animation-delay: 120ms; }
+  .tablero-col:nth-child(4) { animation-delay: 180ms; }
+  .tablero-col:nth-child(5) { animation-delay: 240ms; }
+  .tablero-col:nth-child(6) { animation-delay: 300ms; }
+  .tablero-col .project-card { animation: card-in .45s var(--ease-out) calc(120ms + var(--i, 0) * 55ms) backwards; }
+  .tablero-conteo { animation: conteo-pop .4s var(--ease-spring); }
+  .segmentado-opcion { transition: background-color var(--dur-fast), color var(--dur-fast), transform var(--dur-fast); }
+  .segmentado-opcion:active { transform: scale(.94); }
+
   /* Insignia de pendientes que late */
   .badge-pulse { animation: pulse-ring 1.8s ease-out infinite; }
 
@@ -760,6 +818,8 @@ tbody tr:hover td { background: var(--slate-50); }
 @keyframes campana      { 0%,100% { transform: rotate(0); } 15% { transform: rotate(16deg); } 30% { transform: rotate(-13deg); } 45% { transform: rotate(9deg); } 60% { transform: rotate(-6deg); } 75% { transform: rotate(3deg); } }
 @keyframes check-pop    { from { opacity: 0; transform: scale(.2) rotate(-40deg); } to { opacity: 1; transform: none; } }
 @keyframes check-ring    { 0% { box-shadow: 0 0 0 0 rgba(5,150,105,.45); } 100% { box-shadow: 0 0 0 10px rgba(5,150,105,0); } }
+@keyframes card-in      { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes conteo-pop    { from { transform: scale(.6); } to { transform: scale(1); } }
 @keyframes float         { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 
 /* Quien pide "reducir movimiento" no ve animaciones ni transiciones largas */
