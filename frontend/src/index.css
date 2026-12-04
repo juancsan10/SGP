@@ -1385,3 +1385,21 @@ tbody tr:hover td { background: var(--slate-50); }
   .descripcion-card .md { animation: fade-up .4s var(--ease-out); }
   .descripcion-pestanas button, .descripcion-herramientas button { transition: background var(--dur-fast), color var(--dur-fast), box-shadow var(--dur-fast); }
 }
+
+/* ── Menú de la cuenta (contraído por defecto) ─────── */
+.sidebar-user-boton { width: 100%; border: 0; background: transparent; font: inherit; text-align: left; cursor: pointer; color: inherit; }
+.sidebar-user-boton:hover { background: rgba(255, 255, 255, .06); }
+.sidebar-user-boton:focus-visible { outline: 2px solid var(--role-primary, var(--green-500)); outline-offset: -2px; }
+.sidebar-user-boton .sidebar-user-name, .sidebar-user-boton .sidebar-user-role { display: block; }
+.sidebar-user-flecha { color: var(--slate-400); font-size: 18px; line-height: 1; flex-shrink: 0; transform: rotate(90deg); }
+.sidebar-user-boton.abierto .sidebar-user-flecha { transform: rotate(-90deg); }
+.sidebar-contraido .sidebar-user-flecha { display: none; }
+.menu-cuenta { display: grid; grid-template-rows: 0fr; }
+.menu-cuenta.abierto { grid-template-rows: 1fr; }
+.menu-cuenta-interior { overflow: hidden; min-height: 0; display: flex; flex-direction: column; gap: 4px; }
+.menu-cuenta.abierto .menu-cuenta-interior { padding-top: 4px; }
+@media (prefers-reduced-motion: no-preference) {
+  .menu-cuenta { transition: grid-template-rows .35s var(--ease-out); }
+  .sidebar-user-flecha { transition: transform .3s var(--ease-out); }
+  .sidebar-user-boton { transition: background var(--dur-fast); }
+}

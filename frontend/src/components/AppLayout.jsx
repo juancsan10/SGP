@@ -45,6 +45,9 @@ export default function AppLayout() {
     guardarPaleta(usuario?.id, id);
   }
 
+  // Menú de la cuenta (foto y paleta), contraído por defecto.
+  const [cuentaAbierta, setCuentaAbierta] = useState(false);
+
   // La campana de «Notificaciones» se sacude cuando llega un aviso nuevo en vivo.
   // Se detecta por el id del último aviso flotante: al cargar la página la lista
   // empieza vacía, así que no suena por las notificaciones ya existentes.
@@ -173,22 +176,29 @@ export default function AppLayout() {
 
         {/* Usuario + logout */}
         <div className="sidebar-footer">
-          <div className="sidebar-user" title={contraido ? `${usuario?.nombres ?? ''} ${usuario?.apellidos ?? ''} · ${usuario?.rol ?? ''}` : undefined}>
-            <div className="sidebar-avatar">{initials}</div>
-            <div className="sidebar-user-info">
-              <div className="sidebar-user-name">{usuario?.nombres} {usuario?.apellidos}</div>
-              <div className="sidebar-user-role">{usuario?.rol}</div>
+          <button
+            type="button"
+            className={`sidebar-user sidebar-user-boton ${cuentaAbierta ? 'abierto' : ''}`}
+            aria-expanded={cuentaAbierta}
+            aria-controls="menu-cuenta"
+            title={contraido ? `${usuario?.nombres ?? ''} ${usuario?.apellidos ?? ''} · ${usuario?.rol ?? ''}` : undefined}
+            onClick={() => setCuentaAbierta((a) => !a)}
+          >
+            <span className="sidebar-avatar">{initials}</span>
+            <span className="sidebar-user-info">
+              <span className="sidebar-user-name">{usuario?.nombres} {usuario?.apellidos}</span>
+              <span className="sidebar-user-role">{usuario?.rol}</span>
+            </span>
+            <span className="sidebar-user-flecha" aria-hidden="true">›</span>
+          </button>
+          <div id="menu-cuenta" className={`menu-cuenta ${cuentaAbierta ? 'abierto' : ''}`} aria-hidden={!cuentaAbierta} inert={cuentaAbierta ? undefined : ''}>
+            <div className="menu-cuenta-interior">
+              <button type="button" className="nav-link" onClick={() => setSelectorAbierto(true)} title={contraido ? 'Paleta de colores' : undefined}>
+                <span className="icon">🎨</span>
+                <span className="nav-label">Paleta de colores</span>
+              </button>
             </div>
           </div>
-          <button
-            className="nav-link"
-            onClick={() => setSelectorAbierto(true)}
-            style={{ marginTop: 4 }}
-            title={contraido ? 'Paleta de colores' : undefined}
-          >
-            <span className="icon">🎨</span>
-            <span className="nav-label">Paleta de colores</span>
-          </button>
           <button
             className="nav-link"
             onClick={() => setConfirmarSalida(true)}

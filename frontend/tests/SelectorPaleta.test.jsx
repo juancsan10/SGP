@@ -40,6 +40,11 @@ function montarConPaleta(usuario, paleta) {
 
 beforeEach(() => localStorage.clear());
 
+// El menú de la cuenta empieza contraído: se despliega con el bloque del usuario
+async function abrirMenuCuenta(user) {
+  await user.click(screen.getByRole('button', { name: /Laura|Pedro/ }));
+}
+
 describe('selector de paleta', () => {
   it('should use the role color when no palette was chosen', () => {
     const { layout } = montar();
@@ -51,6 +56,7 @@ describe('selector de paleta', () => {
     const user = userEvent.setup();
     const { layout } = montar();
 
+    await abrirMenuCuenta(user);
     await user.click(screen.getByRole('button', { name: /Paleta de colores/ }));
     const dialogo = screen.getByRole('dialog', { name: 'Paleta de colores' });
     await user.click(within(dialogo).getByRole('button', { name: /Océano/ }));
@@ -64,6 +70,7 @@ describe('selector de paleta', () => {
   it('should go back to the role color and forget the choice', async () => {
     const user = userEvent.setup();
     const { layout } = montar();
+    await abrirMenuCuenta(user);
     await user.click(screen.getByRole('button', { name: /Paleta de colores/ }));
     const dialogo = screen.getByRole('dialog', { name: 'Paleta de colores' });
     await user.click(within(dialogo).getByRole('button', { name: /Rosa/ }));
@@ -78,10 +85,12 @@ describe('selector de paleta', () => {
     const user = userEvent.setup();
     montar();
 
+    await abrirMenuCuenta(user);
     await user.click(screen.getByRole('button', { name: /Paleta de colores/ }));
     await user.click(screen.getByRole('button', { name: 'Listo' }));
     expect(screen.queryByRole('dialog', { name: 'Paleta de colores' })).not.toBeInTheDocument();
 
+    // el menú sigue desplegado: se vuelve a abrir la paleta directamente
     await user.click(screen.getByRole('button', { name: /Paleta de colores/ }));
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('dialog', { name: 'Paleta de colores' })).not.toBeInTheDocument();
